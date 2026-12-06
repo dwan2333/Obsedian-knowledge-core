@@ -18,4 +18,5 @@
 
 ## Related words
 - [vigorous](vigorous.md) — kin; strength of the will beside strength of the body
+- [muster](muster.md) — kin; how grit gets called up in a hard moment (*muster the courage*)
 - *mettle, fortitude, tenacity, backbone, resolve* — close in sense (not yet in the vault)

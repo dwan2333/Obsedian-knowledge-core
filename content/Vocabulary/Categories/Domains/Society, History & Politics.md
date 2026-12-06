@@ -38,6 +38,7 @@ The register of historians, social commentators, and political writers — for n
 - [subpoena](<../../Words/subpoena.md>) — an order to testify, as issued by courts and legislatures
 - [juncture](<../../Words/juncture.md>) — a critical point in history or politics
 - [mired](<../../Words/mired.md>) — stuck in a difficulty, as in mired in scandal or recession
+- [muster](<../../Words/muster.md>) — to assemble troops; to gather votes or support
 
 ## Related categories
 - [Business & Economics](<../Domains/Business & Economics.md>)

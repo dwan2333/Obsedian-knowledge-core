@@ -21,3 +21,4 @@
 - [flock](flock.md) — contrast; people flock of their own accord, but are convened by a summons
 - *summon, assemble, gather* — close in sense; *adjourn, dissolve, disband* — antonyms (not yet in the vault)
 - [subpoena](subpoena.md) — the order a convened committee or grand jury issues to make witnesses appear
+- [muster](muster.md) — kin; calls troops or a crew together for service or inspection, where convene calls a formal meeting

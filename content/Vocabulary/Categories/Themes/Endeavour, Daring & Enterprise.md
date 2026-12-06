@@ -8,6 +8,7 @@ The vocabulary of striving and daring — the feats attempted, the risks run, an
 - [exploit](<../../Words/exploit.md>) — a bold or daring feat
 - [venture](<../../Words/venture.md>) — a risky undertaking; to dare
 - [undertake](<../../Words/undertake.md>) — to commit to and begin a task
+- [muster](<../../Words/muster.md>) — to summon up the courage or strength a task demands
 
 ## Related categories
 - [Skill, Talent & Competence](<../Themes/Skill, Talent & Competence.md>)

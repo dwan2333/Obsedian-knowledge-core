@@ -20,6 +20,7 @@ When you want to register disapproval with precision — too plain, too small, o
 - [antiquated](<../../Words/antiquated.md>) — dismissed as outdated
 - [untenable](<../../Words/untenable.md>) — dismissed as indefensible
 - [castigate](<../../Words/castigate.md>) — to criticize harshly
+- [muster](<../../Words/muster.md>) — (pass muster) good enough to survive inspection; *the best they could muster* dismisses a weak effort
 
 ## Related categories
 - [Describing a Person](<../Scenarios/Describing a Person.md>)
