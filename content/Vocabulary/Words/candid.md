@@ -21,3 +21,4 @@
 - [implicit](implicit.md) — antonym; left unspoken rather than frankly said
 - *frank, forthright, open, outspoken* — close in sense (not yet in the vault)
 - [reticence](reticence.md) — antonym; the reserve that holds back what candour says openly
+- [discretion](discretion.md) — contrast; the tact that keeps private what candour would say openly

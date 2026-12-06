@@ -16,3 +16,4 @@ Worldly cleverness — the mind that sizes things up quickly and outmanoeuvres w
 - [pretext](<../../Words/pretext.md>) — a false reason concealing the real one
 - [acute](<../../Words/acute.md>) — keen and sharp of mind
 - [espionage](<../../Words/espionage.md>) — spying; secretly gathering others' secrets
+- [unwittingly](<../../Words/unwittingly.md>) — without knowing it; how the dupe of a scheme acts

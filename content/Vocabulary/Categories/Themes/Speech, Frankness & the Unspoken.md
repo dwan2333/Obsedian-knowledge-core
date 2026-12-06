@@ -13,6 +13,7 @@ The vocabulary of expression — from the opinion declared and the truth spoken 
 - [ascribe](<../../Words/ascribe.md>) — to attribute to a source
 - [parlance](<../../Words/parlance.md>) — a group's particular way of speaking
 - [reticence](<../../Words/reticence.md>) — reluctance to reveal one's thoughts or feelings
+- [discretion](<../../Words/discretion.md>) — tact in keeping private matters private; also the freedom to decide
 
 ## Related categories
 - [Diplomacy & Negotiation](<../Themes/Diplomacy & Negotiation.md>)

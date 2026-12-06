@@ -19,4 +19,5 @@
 ## Related words
 - [shrewd](shrewd.md) — near-synonym; sharp practical judgment, a touch more self-interested
 - [wits](wits.md) — kin; the mental sharpness sagacity draws on
+- [discretion](discretion.md) — kin; the freedom to decide that sound judgment earns
 - *astute, sage, discerning, judicious* — close in sense (not yet in the vault)

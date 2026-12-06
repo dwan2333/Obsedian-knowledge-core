@@ -102,6 +102,7 @@ The workaday register — vivid, useful words you can drop into conversation wit
 - [parcel](<../../Words/parcel.md>) — something wrapped up and sent by post
 - [blemish](<../../Words/blemish.md>) — a small mark or flaw that spoils something
 - [prod](<../../Words/prod.md>) — to poke; to urge someone on
+- [unwittingly](<../../Words/unwittingly.md>) — without realizing it
 
 ## Related categories
 - [Literary & Elevated Prose](<../Domains/Literary & Elevated Prose.md>)

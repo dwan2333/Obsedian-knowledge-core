@@ -18,4 +18,5 @@
 ## Related words
 - [sagacious](sagacious.md) — kin; the wisdom that sharp wits can grow into
 - [faculty](faculty.md) — kin; a single power of the mind, where wits are the whole set
+- [unwittingly](unwittingly.md) — root kin; from the same Old English *witan*, "to know": acting without knowing
 - *sense, sharpness, faculties* — close in sense (not yet in the vault)

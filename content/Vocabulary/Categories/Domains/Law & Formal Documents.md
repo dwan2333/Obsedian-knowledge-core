@@ -17,6 +17,7 @@ The precise, often Latin-rooted register of legal and official writing.
 - [stringent](<../../Words/stringent.md>) — (of rules and requirements) strict and exacting
 - [subpoena](<../../Words/subpoena.md>) — a written order to appear in court or produce documents
 - [parcel](<../../Words/parcel.md>) — (parcel of land) a defined plot of property
+- [discretion](<../../Words/discretion.md>) — (at the court's discretion) the authority to decide for oneself
 
 ## Related categories
 - [Business & Economics](<../Domains/Business & Economics.md>)
