@@ -106,6 +106,7 @@ The heightened register — words that lend writing dignity, colour, or nuance, 
 - [yearn](<../../Words/yearn.md>) — to long for deeply and achingly
 - [reticence](<../../Words/reticence.md>) — reserve in speech; reluctance to reveal oneself
 - [salient](<../../Words/salient.md>) — most noticeable or important
+- [peril](<../../Words/peril.md>) — the literary word for serious danger
 
 ## Related categories
 - [Everyday Speech & General Use](<../Domains/Everyday Speech & General Use.md>)

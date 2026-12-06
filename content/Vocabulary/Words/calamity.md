@@ -20,3 +20,4 @@
 - [unscathed](unscathed.md) — the lucky outcome; to come through a calamity unharmed
 - *disaster, catastrophe, misfortune, cataclysm* — close in sense (not yet in the vault)
 - [reverberate](reverberate.md) — what a calamity's effects do for years afterwards
+- [peril](peril.md) — kin; the danger before the disaster, where calamity is the disaster itself

@@ -38,3 +38,4 @@ When you're spinning a tale and need the language of suspense, impulse, and high
 - [yearn](<../../Words/yearn.md>) — the deep longing that drives a character
 - [unwittingly](<../../Words/unwittingly.md>) — the character who walks into the trap without knowing
 - [muster](<../../Words/muster.md>) — the moment a character gathers the nerve to act
+- [peril](<../../Words/peril.md>) — (in mortal peril) the moment a life is on the line

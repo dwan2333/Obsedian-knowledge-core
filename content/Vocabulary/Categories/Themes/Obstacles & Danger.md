@@ -13,6 +13,7 @@ Things that stand in the way or loom as a hazard — from the impassable to the 
 - [hampered](<../../Words/hampered.md>) — held back or slowed by an obstacle
 - [moat](<../../Words/moat.md>) — a defensive ditch; a lasting business advantage
 - [mired](<../../Words/mired.md>) — stuck fast, in mud or in a difficult situation
+- [peril](<../../Words/peril.md>) — serious, immediate danger; *the perils of* a thing are its risks
 
 ## Related categories
 - [Strength & Weakness](<../Themes/Strength & Weakness.md>)

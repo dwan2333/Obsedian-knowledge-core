@@ -9,7 +9,7 @@
 > - The con relied on sheer **artfulness** — no force, no threats, only a perfectly told lie.
 
 > [!info] Register & connotation
-> Formal and disapproving. Unlike the praise in "artful" craftsmanship, *artfulness* of character implies sly manipulation. The cunning cousin of plain cleverness — admire it at your peril.
+> Formal and disapproving. Unlike the praise in "artful" craftsmanship, *artfulness* of character implies sly manipulation. The cunning cousin of plain cleverness — admire it at your [peril](peril.md).
 
 ## Categories
 - **Theme** — [Cleverness & Cunning](<../Categories/Themes/Cleverness & Cunning.md>)

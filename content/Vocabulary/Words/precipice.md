@@ -18,6 +18,7 @@
 
 ## Related words
 - [juncture](juncture.md) — kin; a critical point in time, where a precipice is the edge itself
+- [peril](peril.md) — kin; the danger a precipice puts you on the brink of
 - *brink, verge, abyss, chasm* — close in sense, literal and figurative (not yet in the vault)
 
 ## Appears in

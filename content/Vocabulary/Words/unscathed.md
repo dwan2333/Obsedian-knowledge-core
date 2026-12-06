@@ -17,4 +17,5 @@
 
 ## Related words
 - [calamity](calamity.md) — the danger one may emerge from unscathed
+- [peril](peril.md) — the danger one may come through unscathed
 - *unharmed, unhurt, intact, unmarked* — close in sense (not yet in the vault)
