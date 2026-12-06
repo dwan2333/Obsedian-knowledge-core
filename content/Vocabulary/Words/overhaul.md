@@ -23,3 +23,4 @@
 - [retrench](retrench.md) — often paired; cutting back while rebuilding operations
 - [dilapidated](dilapidated.md) — the run-down state that calls for an overhaul
 - [sacrosanct](sacrosanct.md) — antonym in spirit; what an overhaul refuses to treat anything as
+- [holistic](holistic.md) — kin; the whole-system view behind an overhaul, rather than patching one part

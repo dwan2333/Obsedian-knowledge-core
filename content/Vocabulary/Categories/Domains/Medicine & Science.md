@@ -15,6 +15,7 @@ The register of doctors, researchers, and health journalism — for naming condi
 - [relapse](<../../Words/relapse.md>) — to fall ill again after improving
 - [efficacious](<../../Words/efficacious.md>) — effective, as of a treatment or remedy
 - [recuperation](<../../Words/recuperation.md>) — recovery from illness or injury
+- [holistic](<../../Words/holistic.md>) — (holistic care) treating the whole person, not just the symptoms
 
 ## Related categories
 - [Law & Formal Documents](<../Domains/Law & Formal Documents.md>)
