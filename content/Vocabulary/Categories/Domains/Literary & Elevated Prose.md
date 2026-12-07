@@ -108,6 +108,7 @@ The heightened register — words that lend writing dignity, colour, or nuance, 
 - [salient](<../../Words/salient.md>) — most noticeable or important
 - [peril](<../../Words/peril.md>) — the literary word for serious danger
 - [canonical](<../../Words/canonical.md>) — authoritative; belonging to the accepted canon
+- [volition](<../../Words/volition.md>) — the power of the will; free choice
 
 ## Related categories
 - [Everyday Speech & General Use](<../Domains/Everyday Speech & General Use.md>)

@@ -18,6 +18,7 @@ Vocabulary for the whole arc of power over people — from the tyrant who wields
 - [cede](<../../Words/cede.md>) — to give up power, territory, or control to another
 - [regime](<../../Words/regime.md>) — a government, especially an authoritarian one
 - [subpoena](<../../Words/subpoena.md>) — a legal order compelling someone to testify or hand over documents
+- [volition](<../../Words/volition.md>) — free choice; acting of one's own will, not under compulsion
 
 ## Related categories
 - [Whim, Inconstancy & Yielding](<../Themes/Whim, Inconstancy & Yielding.md>)

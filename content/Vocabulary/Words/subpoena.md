@@ -21,3 +21,4 @@
 - [malpractice](malpractice.md) — the kind of case in which records and witnesses are subpoenaed
 - [embroil](embroil.md) — a subpoena is how a person gets embroiled in someone else's lawsuit
 - *summons, writ, warrant, court order* — close in sense; *testify, contempt of court* — what it demands and what defying it brings (not yet in the vault)
+- [volition](volition.md) — contrast; acting of one's own volition, where a subpoena compels

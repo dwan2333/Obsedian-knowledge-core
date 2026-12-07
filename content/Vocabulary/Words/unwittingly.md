@@ -19,3 +19,4 @@
 ## Related words
 - [wits](wits.md) — root kin; both come from Old English *witan*, "to know"
 - *unknowingly, inadvertently, unintentionally; knowingly, deliberately, wittingly* — close in sense or opposite (not yet in the vault)
+- [volition](volition.md) — contrast; acting knowingly and by choice, where unwittingly is acting without knowing

@@ -21,3 +21,4 @@
 - [whimsical](whimsical.md) — kin; the playful, charming face of caprice
 - *whim, fancy, fickleness* — close in sense; the adjective is *capricious* (not yet in the vault)
 - [veer](veer.md) — what a mind ruled by caprice does: turn suddenly
+- [volition](volition.md) — kin; the will itself, where caprice is the will acting on sudden impulse
