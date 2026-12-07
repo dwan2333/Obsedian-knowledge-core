@@ -7,6 +7,7 @@ The vocabulary of trust in claims — the belief we give or withhold, and the ev
 ## Words
 - [credence](<../../Words/credence.md>) — belief in something as true; acceptance
 - [cynicism](<../../Words/cynicism.md>) — a habit of distrusting people's motives
+- [canonical](<../../Words/canonical.md>) — accepted as the authoritative or standard version
 
 ## Related categories
 - [Speech, Frankness & the Unspoken](<../Themes/Speech, Frankness & the Unspoken.md>)

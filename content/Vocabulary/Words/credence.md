@@ -20,3 +20,4 @@
 - [untenable](untenable.md) — contrast; a claim that can no longer be given credence
 - [pretext](pretext.md) — a false reason that asks for credence and deserves none
 - *belief, trust, credibility, weight* — close in sense; *doubt, disbelief, scepticism* — antonyms (not yet in the vault)
+- [canonical](canonical.md) — kin; accepted as the authoritative version, the fullest credence a text can get

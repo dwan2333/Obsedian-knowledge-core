@@ -18,3 +18,4 @@ Vocabulary for the world of faith: its places, ranks, and practices.
 - [absolution](<../../Words/absolution.md>) — formal release from sin or guilt
 - [abnegation](<../../Words/abnegation.md>) — self-denial; renunciation
 - [penitent](<../../Words/penitent.md>) — sorry for having done wrong; one who repents
+- [canonical](<../../Words/canonical.md>) — belonging to the accepted canon of scripture; of church law

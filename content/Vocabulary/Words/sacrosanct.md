@@ -22,3 +22,4 @@
 - [ironclad](ironclad.md) — kin; too firm to break, where sacrosanct is too revered to touch
 - [overhaul](overhaul.md) — antonym in spirit; in a real overhaul nothing is sacrosanct
 - *inviolable, untouchable, sacred, hallowed* — close in sense (not yet in the vault)
+- [canonical](canonical.md) — kin; the accepted, authoritative version, where sacrosanct is the one nobody may touch

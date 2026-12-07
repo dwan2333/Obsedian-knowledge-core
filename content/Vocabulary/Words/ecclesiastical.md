@@ -19,3 +19,4 @@
 - [cassock](cassock.md) — kin; the garment of the clergy this word describes
 - [secularist](secularist.md) — the opposing stance; one who would keep Church out of public life
 - *clerical, clergy* — close in sense (not yet in the vault)
+- [canonical](canonical.md) — kin; the canon of scripture and canon law are ecclesiastical in origin

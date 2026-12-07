@@ -21,3 +21,4 @@
 - [enigmatic](enigmatic.md) — kin; both describe what resists easy understanding, though *enigmatic* hints at deliberate mystery
 - [ubiquitous](ubiquitous.md) — antonym; found everywhere, where obscure is little-known
 - [salient](salient.md) — antonym; standing out and important, where obscure is little-known
+- [canonical](canonical.md) — contrast; the works admitted to the canon, where an obscure writer is left out
