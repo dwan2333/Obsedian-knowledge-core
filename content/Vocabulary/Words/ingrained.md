@@ -19,3 +19,4 @@
 - [indissoluble](indissoluble.md) — kin; fixed so deep it cannot be undone
 - *deep-rooted, entrenched, inveterate, fixed* — close in sense (not yet in the vault)
 - [ensconce](ensconce.md) — kin; (figurative) settled in a position too securely to be dislodged
+- [endogenous](endogenous.md) — kin; of causes that start inside a system, where ingrained is of habits fixed deep inside

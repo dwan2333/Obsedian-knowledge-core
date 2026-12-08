@@ -19,3 +19,4 @@
 - [superficial](superficial.md) — contrast; stays on the surface, where a holistic view takes in the whole
 - [overhaul](overhaul.md) — kin; reworking a whole system rather than patching one part
 - *comprehensive, integrated, all-encompassing, systemic; piecemeal, fragmented, reductionist* — close in sense or opposite (not yet in the vault)
+- [endogenous](endogenous.md) — kin; a model that takes in the whole system explains more of its variables from inside

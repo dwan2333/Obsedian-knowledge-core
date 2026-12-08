@@ -14,6 +14,7 @@ The working vocabulary of money in motion: how firms, markets, and governments s
 - [idiosyncratic](<../../Words/idiosyncratic.md>) — (of risk) specific to one company or asset
 - [interim](<../../Words/interim.md>) — temporary until the permanent one; (of results) for part of the year
 - [holistic](<../../Words/holistic.md>) — (a holistic approach) looking at the whole business at once; often a buzzword
+- [endogenous](<../../Words/endogenous.md>) — (of a variable) determined inside the model, not given from outside
 
 ## Related categories
 - [Society, History & Politics](<../Domains/Society, History & Politics.md>)

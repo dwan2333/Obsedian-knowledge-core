@@ -16,6 +16,7 @@ The register of doctors, researchers, and health journalism — for naming condi
 - [efficacious](<../../Words/efficacious.md>) — effective, as of a treatment or remedy
 - [recuperation](<../../Words/recuperation.md>) — recovery from illness or injury
 - [holistic](<../../Words/holistic.md>) — (holistic care) treating the whole person, not just the symptoms
+- [endogenous](<../../Words/endogenous.md>) — produced inside the body; arising from within a system
 
 ## Related categories
 - [Law & Formal Documents](<../Domains/Law & Formal Documents.md>)
