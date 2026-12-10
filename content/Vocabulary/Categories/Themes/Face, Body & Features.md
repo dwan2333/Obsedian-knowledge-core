@@ -14,6 +14,7 @@ The vocabulary of physical description — what the face reveals, the features t
 - [perspiration](<../../Words/perspiration.md>) — sweat
 - [squirm](<../../Words/squirm.md>) — to wriggle from discomfort
 - [blemish](<../../Words/blemish.md>) — a small mark that spoils the skin
+- [visceral](<../../Words/visceral.md>) — felt deep in the body; of the internal organs
 
 ## Related categories
 - [Beauty, Pleasure & the Senses](<../Themes/Beauty, Pleasure & the Senses.md>)

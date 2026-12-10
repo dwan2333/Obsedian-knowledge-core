@@ -17,6 +17,7 @@ The register of doctors, researchers, and health journalism — for naming condi
 - [recuperation](<../../Words/recuperation.md>) — recovery from illness or injury
 - [holistic](<../../Words/holistic.md>) — (holistic care) treating the whole person, not just the symptoms
 - [endogenous](<../../Words/endogenous.md>) — produced inside the body; arising from within a system
+- [visceral](<../../Words/visceral.md>) — relating to the internal organs (visceral fat, visceral pain)
 
 ## Related categories
 - [Law & Formal Documents](<../Domains/Law & Formal Documents.md>)

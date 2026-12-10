@@ -21,3 +21,4 @@
 - [revolting](revolting.md) — what stirs loathing; disgusting and repulsive
 - [vileness](vileness.md) — the foulness that loathing responds to
 - *hatred, abhorrence, revulsion, detestation, disgust* — close in sense; *fondness, affection* — antonyms (not yet in the vault)
+- [visceral](visceral.md) — kin; felt in the gut rather than reasoned, as loathing is

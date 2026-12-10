@@ -18,3 +18,4 @@
 
 ## Related words
 - *foreboding, premonition, presage, misgiving* — close in sense (not yet in the vault)
+- [visceral](visceral.md) — kin; felt rather than reasoned, like a presentiment of what's coming

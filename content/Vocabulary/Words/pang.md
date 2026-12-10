@@ -20,3 +20,4 @@
 - [inconsolable](inconsolable.md) — kin; the lasting grief a pang can open into
 - *twinge, throe, stab, qualm* — close in sense (not yet in the vault)
 - [yearn](yearn.md) — kin; the long ache of which a pang is one sharp moment
+- [visceral](visceral.md) — kin; felt deep in the body, as a pang of hunger or guilt is

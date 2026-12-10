@@ -9,7 +9,7 @@
 > - My cat clearly has **nefarious** plans for the glass on the edge of the table.
 
 > [!info] Register & connotation
-> Formal and strongly negative. At home in journalism and security writing (*nefarious actors*, *nefarious activities*), and often used tongue-in-cheek for mock villainy, as with the cat. More formal than *shady* or *wicked*, and less visceral than [vileness](vileness.md). From Latin *nefas*, "a crime, a wrong against divine law" (*ne-* "not" + *fas* "what is right").
+> Formal and strongly negative. At home in journalism and security writing (*nefarious actors*, *nefarious activities*), and often used tongue-in-cheek for mock villainy, as with the cat. More formal than *shady* or *wicked*, and less [visceral](visceral.md) than [vileness](vileness.md). From Latin *nefas*, "a crime, a wrong against divine law" (*ne-* "not" + *fas* "what is right").
 
 ## Categories
 - **Theme** — [Vice, Excess & Dissipation](<../Categories/Themes/Vice, Excess & Dissipation.md>)

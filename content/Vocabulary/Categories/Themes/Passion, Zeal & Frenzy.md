@@ -14,6 +14,7 @@ The spectrum of fervour — from noble ardour, through unbalanced fanaticism, to
 - [impassioned](<../../Words/impassioned.md>) — filled with intense feeling
 - [earnestness](<../../Words/earnestness.md>) — sincere, serious conviction
 - [yearn](<../../Words/yearn.md>) — to long deeply for something out of reach
+- [visceral](<../../Words/visceral.md>) — felt in the gut rather than reasoned; raw and intense
 
 ## Related categories
 - [Religion & the Church](<../Themes/Religion & the Church.md>)
