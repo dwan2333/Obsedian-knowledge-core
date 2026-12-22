@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Which parts of Larry Harris's Trading and Exchanges still describe today's markets, and an order to read them in.">
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Trading and Exchanges Reading Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+  /* Layout: one reading column; a verdict list of all 29 chapters with filter chips; staged reading order */
+  :root {
+    --paper: #f7f9fa;
+    --ink: #1b2430;
+    --muted: #586472;
+    --rule: #d3dbe1;
+    --box: #edf3f5;
+    --accent: #0e5a6e;
+    --on-accent: #ffffff;
+    --read: #0e5a6e;  --read-bg: #d7eaf0;
+    --skim: #8a5a00;  --skim-bg: #f6e8c8;
+    --skip: #5d6873;  --skip-bg: #e3e7ea;
+    --serif: "Source Serif 4", "STIX Two Text", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #11161b; --ink: #e2e8ed; --muted: #9aa8b4; --rule: #2b3640; --box: #17212a;
+      --accent: #74c6db; --on-accent: #0b1418;
+      --read: #8fd3e6; --read-bg: #1d3a45; --skim: #f0c46c; --skim-bg: #3b3020; --skip: #a9b4be; --skip-bg: #262f37;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #11161b; --ink: #e2e8ed; --muted: #9aa8b4; --rule: #2b3640; --box: #17212a;
+    --accent: #74c6db; --on-accent: #0b1418;
+    --read: #8fd3e6; --read-bg: #1d3a45; --skim: #f0c46c; --skim-bg: #3b3020; --skip: #a9b4be; --skip-bg: #262f37;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: var(--serif); font-size: 1.125rem; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 46rem; margin: 0 auto; padding-block: 3rem 4rem; display: grid; gap: 2.75rem; }
+  header { display: grid; gap: .6rem; border-bottom: 1px solid var(--rule); padding-bottom: 1.75rem; }
+  .eyebrow { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 2.6rem); line-height: 1.15; font-weight: 600; margin: 0; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 0; }
+  section { display: grid; gap: 1rem; min-width: 0; }
+  h2 { font-size: 1.45rem; font-weight: 600; line-height: 1.25; margin: 0; text-wrap: balance; }
+  h3 { font-family: var(--sans); font-size: .95rem; font-weight: 600; margin: 0; color: var(--accent); }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .box { border: 1px solid var(--rule); background: var(--box); padding: 1rem 1.15rem 1.1rem; display: grid; gap: .6rem; min-width: 0; }
+  .box-label { font-family: var(--sans); font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  .box.remark { background: transparent; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+  .tile { border: 1px solid var(--rule); padding: .7rem .8rem; display: grid; gap: .1rem; }
+  .tile b { font-family: var(--sans); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tile span { font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+  @media (max-width: 34rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .table-wrap { overflow-x: auto; min-width: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+  th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-family: var(--sans); font-size: .76rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  td.ch { font-family: var(--sans); font-size: .85rem; white-space: nowrap; color: var(--muted); }
+
+  .pill { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 999px; white-space: nowrap; }
+  .pill.read { color: var(--read); background: var(--read-bg); }
+  .pill.skim { color: var(--skim); background: var(--skim-bg); }
+  .pill.skip { color: var(--skip); background: var(--skip-bg); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filters button { font-family: var(--sans); font-size: .88rem; font-weight: 500; padding: .4rem .85rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .filters button:hover { border-color: var(--accent); }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  .part { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding-top: .6rem; border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
+  .chapters { display: grid; gap: 0; }
+  .chap { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .15rem .6rem; padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+  .chap .no { font-family: var(--sans); font-weight: 600; font-size: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: .1rem; }
+  .chap .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+  .chap .title { font-weight: 600; }
+  .chap .pages { font-family: var(--sans); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chap .body { grid-column: 2; display: grid; gap: .3rem; font-size: 1.02rem; }
+  .chap .what { color: var(--muted); font-size: .95rem; }
+
+  ol.stages { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; counter-reset: st; }
+  ol.stages > li { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; display: grid; gap: .35rem; counter-increment: st; }
+  ol.stages .q { font-style: italic; color: var(--muted); }
+  ol.stages .meta { font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+  ul.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: .45rem; }
+  .src { font-size: .95rem; }
+  .note { color: var(--muted); font-size: .95rem; }
+  footer { border-top: 1px solid var(--rule); padding-top: 1.25rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+
+  @media (max-width: 30rem) { body { font-size: 1.05rem; } th, td { padding: .5rem .45rem; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="eyebrow">Market microstructure · Larry Harris, OUP 2003</p>
+    <h1>Trading and Exchanges Reading Guide</h1>
+    <p class="lede">Which parts of Harris's book still describe today's markets, which parts to skip, and an order to read the rest in. The goal is to understand how the market works now and what that means for a retail trader.</p>
+  </header>
+
+  <section id="verdict">
+    <h2>Is the book outdated?</h2>
+    <p><b>Partly, and you spotted the right part.</b> The copyright page says 2003, not 2009. Harris wrote it in 2001–02, when the NYSE still traded on a floor through specialists, Nasdaq was a dealer network with new "ECNs" beside it, and futures traded in open-outcry pits. Chapters 2 and 3, the trading stories and the tour of where markets are, describe that world. It is gone.</p>
+    <p>But that is the thin layer. Most of the book is about <i>economics</i>: who trades, why, who wins, and why spreads, liquidity and volatility look the way they do. None of that depends on whether the order book sits on a floor or a server. Harris was the SEC's chief economist right after writing it, and his chapter on payment for order flow (Ch 25) is the same argument people had about zero-commission brokers after GameStop in 2021.</p>
+    <div class="tiles" role="list">
+      <div class="tile" role="listitem"><b>20</b><span>chapters to read (some only in part)</span></div>
+      <div class="tile" role="listitem"><b>5</b><span>chapters to skim</span></div>
+      <div class="tile" role="listitem"><b>4</b><span>chapters to skip</span></div>
+      <div class="tile" role="listitem"><b>≈360</b><span>of 600 pages worth reading</span></div>
+    </div>
+    <p class="note">Page numbers below are the book's. In your PDF, add 13 (book page 176 is PDF page 189).</p>
+  </section>
+
+  <section id="changes">
+    <h2>What changed since 2003</h2>
+    <p>Keep this table beside you. When a chapter describes one of these things, read the idea and swap in the modern version.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>In the book</th><th>Today</th><th>Affects</th></tr></thead>
+        <tbody>
+          <tr><td>NYSE floor with one specialist per stock</td><td>Electronic trading; specialists became Designated Market Makers in 2008, with a much smaller role</td><td class="ch">Ch 2, 24, 27</td></tr>
+          <tr><td>Nasdaq dealers plus new ECNs (Island, Archipelago, Instinet)</td><td>The ECNs became exchanges (Archipelago is NYSE Arca; Island went to Nasdaq). More than a dozen stock exchanges plus dozens of dark pools, tied together by Reg NMS (2005) routing rules</td><td class="ch">Ch 3, 26</td></tr>
+          <tr><td>Human dealers and market makers</td><td>Electronic market makers and high-frequency firms (Citadel Securities, Virtu, Jane Street) do the same job in microseconds</td><td class="ch">Ch 11, 13, 14</td></tr>
+          <tr><td>Retail brokers charging commissions, some paying for order flow</td><td>Zero commissions since 2019. Most retail stock orders go to wholesalers that pay the broker and fill the order themselves</td><td class="ch">Ch 7, 25</td></tr>
+          <tr><td>Futures in open-outcry pits</td><td>CME Globex is electronic; most futures pits closed in 2015</td><td class="ch">Ch 2, 6</td></tr>
+          <tr><td>Circuit breakers designed after 1987</td><td>Single-stock limit up–limit down bands (2013) and market-wide halts at 7%, 13% and 20% declines in the S&amp;P 500</td><td class="ch">Ch 28</td></tr>
+          <tr><td>Uptick rule for short sales; NASD as the brokers' regulator; T+3 settlement</td><td>Uptick rule removed in 2007 (a narrower rule came in 2010); NASD merged into FINRA in 2007; T+1 settlement since 2024</td><td class="ch">Ch 3, 4</td></tr>
+          <tr><td>New products: index funds, a few ETFs</td><td>ETFs everywhere, a huge retail options market, and crypto trading around the clock</td><td class="ch">Ch 17, 23</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="chapters">
+    <h2>Chapter by chapter</h2>
+    <p>Each chapter is marked for your two goals: how the market works today, and what it means for a retail trader.</p>
+    <div class="filters" role="group" aria-label="Filter chapters">
+      <button type="button" id="f-all" data-f="all" aria-pressed="true">All 29</button>
+      <button type="button" id="f-read" data-f="read" aria-pressed="false">Read (20)</button>
+      <button type="button" id="f-skim" data-f="skim" aria-pressed="false">Skim (5)</button>
+      <button type="button" id="f-skip" data-f="skip" aria-pressed="false">Skip (4)</button>
+    </div>
+
+    <div class="chapters" id="chaplist">
+      <div class="part" data-part>Opening</div>
+      <div class="chap" data-v="read"><span class="no">1</span><div class="head"><span class="title">Introduction</span><span class="pill read">Read</span><span class="pages">pp 3–10</span></div>
+        <div class="body"><p>§1.4–1.5 give the whole book's argument in five pages: trading as a zero-sum game, limit orders as free options, traders avoiding better-informed traders. Not dated; only the examples are.</p></div></div>
+      <div class="chap" data-v="skip"><span class="no">2</span><div class="head"><span class="title">Trading Stories</span><span class="pill skip">Skip</span><span class="pages">pp 11–31</span></div>
+        <div class="body"><p>A 2001 snapshot: phoning a broker, Bridge quote screens, the NYSE floor, futures pits. If curious, skim §2.1 (a retail stock trade) to compare with your own order ticket.</p></div></div>
+
+      <div class="part" data-part>Part I · The structure of trading</div>
+      <div class="chap" data-v="skim"><span class="no">3</span><div class="head"><span class="title">The Trading Industry</span><span class="pill skim">Skim</span><span class="pages">pp 32–67</span></div>
+        <div class="body"><p>Skim §3.1–3.3 for the vocabulary that hasn't changed: buy side and sell side, brokers (trade for others) and dealers (trade for themselves). Skip §3.4, the list of trading venues: it is the most dated part of the book. §3.5 on regulators still holds in outline (NASD is now FINRA).</p></div></div>
+      <div class="chap" data-v="read"><span class="no">4</span><div class="head"><span class="title">Orders and Order Properties</span><span class="pill read">Read</span><span class="pages">pp 68–88</span></div>
+        <div class="body"><p>Market, limit, stop and market-if-touched orders, and time-in-force: the order ticket in your trading app. Two ideas matter most: a limit order is a free option you give other traders, and stop orders are not limit orders and tend to push prices further. Skip §4.7–4.8, which depend on the old uptick rule and on floor brokers.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">5</span><div class="head"><span class="title">Market Structures</span><span class="pill read">Read §5.1–5.3</span><span class="pages">pp 89–96</span></div>
+        <div class="body"><p>Call markets and continuous markets; quote-driven and order-driven markets. Today's opening and closing auctions are call markets, and the rest of the day on every exchange and on CME Globex is a continuous order-driven market. Skim §5.4: the ideas about transparency hold, the specific quote systems are gone.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">6</span><div class="head"><span class="title">Order-driven Markets</span><span class="pill read">Read §6.2–6.4</span><span class="pages">pp 116–131</span></div>
+        <div class="body"><p>Price priority, then time precedence: how every electronic order book decides whose order fills first, including yours. Uniform versus discriminatory pricing explains why auctions and continuous trading behave differently. Skip §6.1 (open-outcry pits); skim §6.5, which is how dark pools price trades at the midpoint.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">7</span><div class="head"><span class="title">Brokers</span><span class="pill read">Read §7.3–7.5</span><span class="pages">pp 150–172</span></div>
+        <div class="body"><p>How brokers make money (interest on your cash, payments for your orders) and the principal–agent problem: your broker decides where your order goes. That is exactly how zero-commission brokers earn today. Skim §7.1–7.2.</p></div></div>
+
+      <div class="part" data-part>Part II · The benefits of trade</div>
+      <div class="chap" data-v="read"><span class="no">8</span><div class="head"><span class="title">Why People Trade</span><span class="pill read">Read closely</span><span class="pages">pp 176–201</span></div>
+        <div class="body"><p>The core of your question. Utilitarian traders (investors, hedgers, gamblers) trade for reasons other than profit. Profit-motivated traders trade only to win. Futile traders think they are profit-motivated but lose in the long run, most often as "pseudo-informed" traders acting on information prices already reflect (§8.3).</p></div></div>
+      <div class="chap" data-v="skim"><span class="no">9</span><div class="head"><span class="title">Good Markets</span><span class="pill skim">Skim</span><span class="pages">pp 202–219</span></div>
+        <div class="body"><p>Why markets matter to the whole economy (allocating capital, informing managers). Good background, not practical.</p></div></div>
+
+      <div class="part" data-part>Part III · Speculators</div>
+      <div class="chap" data-v="read"><span class="no">10</span><div class="head"><span class="title">Informed Traders and Market Efficiency</span><span class="pill read">Read closely</span><span class="pages">pp 222–244</span></div>
+        <div class="body"><p>Value traders, news traders, technical traders and arbitrageurs, and how their trading makes prices informative. Why trading is zero-sum measured against the market, and why prices can never be fully informative: someone has to be paid for gathering information.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">11</span><div class="head"><span class="title">Order Anticipators</span><span class="pill read">Read closely</span><span class="pages">pp 245–258</span></div>
+        <div class="body"><p>Front runners, quote matchers, momentum traders, squeezers and stop hunters: traders who profit from knowing what <i>other traders</i> will do. Today: fast firms stepping a penny ahead of displayed orders, momentum crowds, and short squeezes like GameStop in 2021. This is how your own orders can be used against you.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">12</span><div class="head"><span class="title">Bluffers and Market Manipulation</span><span class="pill read">Read</span><span class="pages">pp 259–277</span></div>
+        <div class="body"><p>How pump-and-dumps and fake momentum work, and why momentum traders are the usual victims. Spoofing has been explicitly illegal in US futures since 2010, but the penny-stock and crypto versions are very much alive.</p></div></div>
+
+      <div class="part" data-part>Part IV · Liquidity suppliers</div>
+      <div class="chap" data-v="read"><span class="no">13</span><div class="head"><span class="title">Dealers</span><span class="pill read">Read closely</span><span class="pages">pp 278–296</span></div>
+        <div class="body"><p>How market makers set quotes, manage inventory and lose to better-informed traders. The people changed (now electronic firms); the economics didn't. This is who is on the other side of most retail trades.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">14</span><div class="head"><span class="title">Bid/Ask Spreads</span><span class="pill read">Read closely</span><span class="pages">pp 297–321</span></div>
+        <div class="body"><p>Why spreads are wide or narrow, and how uninformed traders pay informed traders through the spread. Read the §14.10 appendix too: a simple Glosten–Milgrom model, worth it with your probability background.</p></div></div>
+      <div class="chap" data-v="skip"><span class="no">15</span><div class="head"><span class="title">Block Traders</span><span class="pill skip">Skip</span><span class="pages">pp 322–337</span></div>
+        <div class="body"><p>How institutions trade huge blocks through upstairs brokers. Today's version is dark pools and execution algorithms, and it isn't a retail trader's problem. The one idea worth keeping, order exposure, comes back in Ch 18.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">16</span><div class="head"><span class="title">Value Traders</span><span class="pill read">Read</span><span class="pages">pp 338–346</span></div>
+        <div class="body"><p>Short. Value traders are the liquidity suppliers of last resort when prices move far, and the winner's curse catches traders who bid most eagerly.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">17</span><div class="head"><span class="title">Arbitrageurs</span><span class="pill read">Read §17.1–17.4</span><span class="pages">pp 348–373</span></div>
+        <div class="body"><p>Types of arbitrage and their risks, including the futures-versus-cash basis (ties to your futures notes) and index arbitrage (today's ETF creation and redemption). Skim the rest.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">18</span><div class="head"><span class="title">Buy-Side Traders</span><span class="pill read">Read</span><span class="pages">pp 380–393</span></div>
+        <div class="body"><p>When to use a market order and when a limit order, and how much of an order to show. Written for institutions, but the decision rules apply to every order you place.</p></div></div>
+
+      <div class="part" data-part>Part V · Origins of liquidity and volatility</div>
+      <div class="chap" data-v="read"><span class="no">19</span><div class="head"><span class="title">Liquidity</span><span class="pill read">Read</span><span class="pages">pp 394–409</span></div>
+        <div class="body"><p>The dimensions of liquidity (immediacy, depth, resilience) and who supplies each.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">20</span><div class="head"><span class="title">Volatility</span><span class="pill read">Read</span><span class="pages">pp 410–419</span></div>
+        <div class="body"><p>Fundamental versus transitory volatility. Bid–ask bounce shows up as negative correlation between successive price changes, a trap when you backtest on trade prices.</p></div></div>
+
+      <div class="part" data-part>Part VI · Evaluation and prediction</div>
+      <div class="chap" data-v="read"><span class="no">21</span><div class="head"><span class="title">Liquidity and Transaction Cost Measurement</span><span class="pill read">Read §21.1–21.6</span><span class="pages">pp 420–437</span></div>
+        <div class="body"><p>How to measure what your trading really costs: spread, price impact, fees, and the trades you missed. You can apply it to your own trade history.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">22</span><div class="head"><span class="title">Performance Evaluation and Prediction</span><span class="pill read">Read closely</span><span class="pages">pp 442–475</span></div>
+        <div class="body"><p>Skill versus luck. With five years of monthly returns, a standard test at 95% confidence spots a genuinely skilled manager (one who beats the market by 2% a year) only 15% of the time; Harris says over 20 years of data are usually needed. §22.6 on sample selection explains why the traders you hear about look skilled.</p></div></div>
+
+      <div class="part" data-part>Part VII · Market structures</div>
+      <div class="chap" data-v="skim"><span class="no">23</span><div class="head"><span class="title">Index and Portfolio Markets</span><span class="pill skim">Skim</span><span class="pages">pp 484–493</span></div>
+        <div class="body"><p>Index funds and the case for indexing still hold. "Index products" are now mostly ETFs.</p></div></div>
+      <div class="chap" data-v="skip"><span class="no">24</span><div class="head"><span class="title">Specialists</span><span class="pill skip">Skip</span><span class="pages">pp 494–513</span></div>
+        <div class="body"><p>NYSE specialists, replaced by Designated Market Makers in 2008. History now.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">25</span><div class="head"><span class="title">Internalization, Preferencing, and Crossing</span><span class="pill read">Read closely</span><span class="pages">pp 514–523</span></div>
+        <div class="body"><p>Payment for order flow and in-house filling of orders: how your zero-commission stock and options orders are executed today. Written in 2002 and still the center of the debate. The SEC proposed making retail orders compete in auctions in 2022 and withdrew the proposal in June 2025.</p></div></div>
+      <div class="chap" data-v="skim"><span class="no">26</span><div class="head"><span class="title">Competition Within and Among Markets</span><span class="pill skim">Skim</span><span class="pages">pp 524–542</span></div>
+        <div class="body"><p>Why markets consolidate (liquidity attracts liquidity) and why they fragment anyway. The theory explains today's many venues; the rules that now link them (Reg NMS) came after the book.</p></div></div>
+      <div class="chap" data-v="skip"><span class="no">27</span><div class="head"><span class="title">Floor Versus Automated Trading Systems</span><span class="pill skip">Skip</span><span class="pages">pp 543–554</span></div>
+        <div class="body"><p>The debate is over: electronic trading won.</p></div></div>
+      <div class="chap" data-v="read"><span class="no">28</span><div class="head"><span class="title">Bubbles, Crashes, and Circuit Breakers</span><span class="pill read">Read §28.1–28.3</span><span class="pages">pp 556–578</span></div>
+        <div class="body"><p>Bubble lessons (the dot-com bubble, the 1987 crash and portfolio insurance) still apply, starting with his warning that a good company is not necessarily a good investment. The circuit-breaker rules themselves changed; see the table above.</p></div></div>
+      <div class="chap" data-v="skim"><span class="no">29</span><div class="head"><span class="title">Insider Trading</span><span class="pill skim">Skim</span><span class="pages">pp 584–600</span></div>
+        <div class="body"><p>The law and the economics of insider trading. Still accurate in outline, low priority for your goals.</p></div></div>
+    </div>
+  </section>
+
+  <section id="order">
+    <h2>A reading order for your two goals</h2>
+    <p>The book's own order works, but this one answers your questions sooner. Each stage ends with something you can check against your own trading.</p>
+    <ol class="stages">
+      <li><h3>Stage 1 · How a trade actually happens</h3>
+        <p class="q">What happens to my order, and who decides where it goes?</p>
+        <p>Ch 1, Ch 4, Ch 5 §5.1–5.3, Ch 6 §6.2–6.4, Ch 7 §7.3–7.5.</p>
+        <p class="meta">about 76 pages</p></li>
+      <li><h3>Stage 2 · Who wins, who loses, and why</h3>
+        <p class="q">If trading is zero-sum, whose losses pay the winners?</p>
+        <p>Ch 8, Ch 10, Ch 11, Ch 12.</p>
+        <p class="meta">about 82 pages</p></li>
+      <li><h3>Stage 3 · The other side of your trade</h3>
+        <p class="q">Who fills my order, and what do they charge me for it?</p>
+        <p>Ch 13, Ch 14 (with the appendix), Ch 16, Ch 18, Ch 19, Ch 20.</p>
+        <p class="meta">about 93 pages</p></li>
+      <li><h3>Stage 4 · Measuring yourself</h3>
+        <p class="q">What does my trading cost, and is my record skill or luck?</p>
+        <p>Ch 21 §21.1–21.6, Ch 22 §22.1–22.6.</p>
+        <p class="meta">about 51 pages</p></li>
+      <li><h3>Stage 5 · Today's market through the book's lens</h3>
+        <p class="q">How do payment for order flow, arbitrage and circuit breakers work now?</p>
+        <p>Ch 25, Ch 17 §17.1–17.4, Ch 28 §28.1–28.3. Pair with the 2015 Harris update and the SEC's 2021 report below.</p>
+        <p class="meta">about 59 pages</p></li>
+    </ol>
+  </section>
+
+  <section id="retail">
+    <h2>What the book says about profiting as a retail trader</h2>
+    <p>Harris starts from the zero-sum game (Ch 10). Measured against the market's return, every trader's gain is another trader's loss, and trading costs make the total negative. So "can I profit?" becomes "who is willing to lose to me, and why?" His answer to the people who can't name anyone is blunt: "Traders who do not expect to win should refrain from trading" (§1.2).</p>
+    <p>Chapter 8 lists the four ways profit-motivated traders earn. Here they are with who does each today. This is the book's analysis, not advice on what to trade.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>How traders profit</th><th>Who does it today</th><th>Where a retail trader stands</th></tr></thead>
+        <tbody>
+          <tr><td><b>Being better informed</b> about value (Ch 10)</td><td>Fundamental funds, analysts; insiders, illegally (Ch 29)</td><td>Only works with information the price doesn't already reflect. Acting on what everyone has already read is what Harris calls pseudo-informed trading (§8.3).</td></tr>
+          <tr><td><b>Anticipating other traders' orders</b> (Ch 11)</td><td>Fast firms with direct exchange data and servers next to the exchange</td><td>Needs speed and order-flow data a retail trader doesn't have. Public forced trades (index changes, squeezes) are known to everyone, so they are crowded.</td></tr>
+          <tr><td><b>Supplying liquidity</b>: earning the spread (Ch 13–14, 16)</td><td>Electronic market makers and wholesalers</td><td>Your limit orders do supply liquidity, but you are the slowest quote. You tend to get filled just before the price moves against you: the free option of Ch 14.</td></tr>
+          <tr><td><b>Bluffing</b>: fooling others (Ch 12)</td><td>Manipulators</td><td>Mostly illegal. Worth knowing so you can recognize it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The losers who pay for all this are utilitarian traders, who pay willingly for something else (saving, hedging, entertainment), and futile traders, who don't realize they are paying. The book gives you three checks to find out which group your trading is in:</p>
+    <div class="box">
+      <p class="box-label">Three checks from the book</p>
+      <ul class="plain">
+        <li><b>Count every cost (Ch 21).</b> Take one E-mini S&amp;P contract opened and closed with market orders. You pay about one tick of spread (0.25 points, $12.50) plus roughly $4.20 of commission and exchange fees, about $17 per round trip. A strategy has to beat that on <i>every</i> trade, on average. (Fee figures are approximate; see your Clearing Houses note.)</li>
+        <li><b>Separate skill from luck (Ch 22).</b> Compare your returns with a benchmark such as the index, not with zero. A few good months prove almost nothing: even five years of monthly results catch a real 2%-a-year edge only 15% of the time.</li>
+        <li><b>Know who fills you and how your broker is paid (Ch 7, 25).</b> Every US broker publishes a quarterly Rule 606 report showing where it sends customer orders and how much it is paid for them. Read your broker's.</li>
+      </ul>
+    </div>
+    <div class="box remark">
+      <p class="box-label">Where Harris lands</p>
+      <p>For most people, the book's argument points to index products (Ch 23): they hold transaction costs down and avoid the losses common to active trading. If you trade actively anyway, the book's value is in making you a more expensive opponent: knowing which orders give away options, when spreads are wide, and how to measure whether you have an edge at all.</p>
+    </div>
+  </section>
+
+  <section id="companions">
+    <h2>Read alongside</h2>
+    <ul class="plain">
+      <li class="src"><b>Harris's own update.</b> <a href="https://rpc.cfainstitute.org/research/foundation/2015/trading-and-electronic-markets-what-investment-professionals-need-to-know" target="_blank" rel="noopener"><i>Trading and Electronic Markets: What Investment Professionals Need to Know</i></a> (CFA Institute Research Foundation, 2015, free). Same author, same framework, rewritten for electronic markets and high-frequency trading, with an appendix on the 2010 Flash Crash. It replaces the dated parts of Chapters 3, 24 and 27.</li>
+      <li class="src"><b>The SEC on retail market structure.</b> <a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" target="_blank" rel="noopener">Staff Report on Equity and Options Market Structure Conditions in Early 2021</a> (October 2021). It covers GameStop, wholesalers, payment for order flow, dark pools and short selling, the modern companion to Chapters 11 and 25.</li>
+      <li class="src"><b>Your broker's Rule 606 report.</b> Where your orders actually went last quarter, and what your broker was paid for them.</li>
+      <li class="src"><b>Your vault notes.</b> Clearing Houses (who settles a futures trade, fees, defaults), Derivatives Market, Over-the-Counter Market, and Backtesting.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Sources: Harris, <i>Trading and Exchanges: Market Microstructure for Practitioners</i> (Oxford University Press, 2003): contents, chapter summaries, §1.2, §8.3, §22.4. Changes since 2003 checked against the SEC's 2021 staff report and its June 2025 withdrawal of pending rule proposals.</p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll(".filters button");
+    var chaps = document.querySelectorAll("#chaplist .chap");
+    var parts = document.querySelectorAll("#chaplist .part");
+    function apply(f) {
+      for (var i = 0; i < chaps.length; i++) chaps[i].hidden = !(f === "all" || chaps[i].dataset.v === f);
+      for (var j = 0; j < parts.length; j++) {
+        var el = parts[j].nextElementSibling, any = false;
+        while (el && !el.hasAttribute("data-part")) { if (!el.hidden) any = true; el = el.nextElementSibling; }
+        parts[j].hidden = !any;
+      }
+      for (var b = 0; b < btns.length; b++) btns[b].setAttribute("aria-pressed", btns[b].dataset.f === f ? "true" : "false");
+    }
+    for (var b = 0; b < btns.length; b++) btns[b].addEventListener("click", function () { apply(this.dataset.f); });
+  })();
+</script>
+</body>
+</html>

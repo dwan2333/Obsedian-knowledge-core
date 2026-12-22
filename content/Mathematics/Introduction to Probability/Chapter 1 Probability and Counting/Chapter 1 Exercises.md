@@ -957,6 +957,8 @@ _All 62 chapter-end exercises with NotebookLM-generated solutions and main-agent
 > (b) Explain intuitively why it makes sense that $P$(at least one birthday match) is minimized when $p_j = 1/365$ for all $j$, by considering simple and extreme cases.
 > (c) The famous arithmetic mean-geometric mean inequality says that for $x, y \ge 0$, $(x+y)/2 \ge \sqrt{xy}$. Define $r = (r_1, \ldots, r_{365})$ by $r_1 = r_2 = (p_1 + p_2)/2$, $r_j = p_j$ for $3 \le j \le 365$. Using the AM-GM bound and the identity $e_k(x_1, \ldots, x_n) = x_1 x_2 e_{k-2}(x_3, \ldots, x_n) + (x_1 + x_2) e_{k-1}(x_3, \ldots, x_n) + e_k(x_3, \ldots, x_n)$, show that $P(\text{at least one birthday match} | p) \ge P(\text{at least one birthday match} | r)$, with strict inequality if $p \neq r$. Using this, show that the value of $p$ that minimizes the probability of at least one birthday match is given by $p_j = 1/365$ for all $j$.
 >
+> **Typeset walkthrough of (c):** [Uneven Birthdays](<Uneven Birthdays.html>), worked alongside a 4-day year ([web version](https://dwan2333.github.io/Obsedian-knowledge-core/Mathematics/Introduction-to-Probability/Chapter-1-Probability-and-Counting/Uneven-Birthdays.html))
+>
 > > [!success]- Click to reveal solution
 > > **Solution.** (a) $P(\text{no match}) = k! \cdot e_k(p)$, so $P(\text{match}) = 1 - k! \cdot e_k(p)$. (b) Clumped distributions force collisions (extreme: $p_1 = 1$ gives $P = 1$). (c) Using $e_k(x_1, x_2, \ldots) = x_1 x_2 E_{k-2} + (x_1 + x_2)E_{k-1} + E_k$, only the $x_1 x_2$ term varies under averaging; $((p_1 + p_2)/2)^2 \geq p_1 p_2$ by AM-GM. Iterated smoothing converges to uniform.
 > >
@@ -1006,4 +1008,4 @@ _All 62 chapter-end exercises with NotebookLM-generated solutions and main-agent
 ## Related Documents
 
 - **[Chapter 1 (Main)](<Chapter 1 (Main).md>)** — Hub note covering sections 1.1-1.6 with definitions, examples, and figures.
-- **[Introduction to Probability (Main)](<../Introduction to Probability (Main).md>)** — Book-level hub.
+- **[Introduction to Probability (Main)](<Introduction to Probability (Main).md>)** — Book-level hub.

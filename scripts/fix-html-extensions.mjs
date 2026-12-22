@@ -2,6 +2,9 @@
 // This script:
 //  1. Renames extension-less HTML files in public/ back to *.html
 //  2. Patches href="..." in all rendered .html pages so links resolve correctly
+//  3. Marks those links with data-router-ignore, so a click loads the page normally.
+//     Quartz would otherwise swap it into the current page without running its
+//     scripts, leaving its buttons dead until a refresh.
 //
 // Why: Quartz's slugifyFilePath treats .html as a "page extension" and strips
 // it, but GitHub Pages serves extension-less files as application/octet-stream,
@@ -85,6 +88,16 @@ async function main() {
       if (next2 !== content) {
         modified = true
         content = next2
+      }
+      const target = newBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      const r3 = new RegExp(
+        `<a (?![^>]*data-router-ignore)(?=[^>]*href="(?:[^"]*\\/)?${target}["#?])`,
+        "g",
+      )
+      const next3 = content.replace(r3, '<a data-router-ignore="" ')
+      if (next3 !== content) {
+        modified = true
+        content = next3
       }
     }
     if (modified) {
