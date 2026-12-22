@@ -17,4 +17,3 @@ A guide to which parts of Larry Harris's *Trading and Exchanges* (2003) still de
 ## Related Notes
 - **[Trading and Exchanges (Main)](<Trading and Exchanges (Main).md>)** — what each chapter covers.
 - **[Clearing Houses](<Clearing Houses.md>)** — the fee example used in the guide's cost check.
-- **[Backtesting](<Backtesting.md>)** — where Chapters 20–22 (transaction costs, skill versus luck) apply.
