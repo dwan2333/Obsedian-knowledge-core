@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paddle steering explained</title>
+<meta name="description" content="An animated explainer of how a Breakout ball is aimed by the paddle in a Godot 4 GDScript. A neon playfield replays one paddle hit step by step beside the ball script, lighting up each line with live numbers for the landing offset, the paddle's push, the clamp and the rotated velocity. It also compares the common ways brick-breaker games aim the ball.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--bg:#160a26;--deep:#0f0619;--panel:#21103a;--line:#3d2466;--ink:#f4eeff;--dim:#bcaedb;--cyan:#33e4ff;--pink:#ff3d9a;--violet:#9d74ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:10px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--cyan)}
+b{color:var(--pink)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.deep{background:var(--deep)}
+.lede{color:var(--dim);margin-top:10px}
+.top{display:grid;gap:clamp(16px,2.4vw,32px);grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:980px){.top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+canvas{display:block;width:100%;aspect-ratio:480/420;border-radius:14px;border:1px solid var(--line);background:var(--deep)}
+.note{font-size:14px;color:var(--dim);margin:8px 0 0}
+.ctl,.tune{display:grid;gap:10px;margin-top:14px}
+label{font-weight:600}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--pink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1 1 0;min-height:44px;display:grid;place-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;white-space:nowrap}
+.seg input:checked+label{background:var(--pink);border-color:var(--pink);color:#1a0716}
+.seg input:focus-visible+label{outline:2px solid var(--cyan);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px "Chakra Petch",system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06222b}
+#play{background:var(--pink);border-color:var(--pink);color:#1a0716;min-width:84px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.code{background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.code .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 14px "JetBrains Mono",ui-monospace,monospace;color:var(--dim)}
+pre{margin:0;padding:10px 0;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.ln{display:block;width:max-content;min-width:100%;padding:0 14px 0 11px;border-left:3px solid transparent}
+.ln.ck{cursor:pointer}
+.ln.ck:hover{background:rgba(157,116,255,.12)}
+.ln.on{background:rgba(255,61,154,.18);border-left-color:var(--pink)}
+pre i{font-style:normal}
+.k{color:#c9a8ff}.s{color:var(--cyan)}.c{color:#8f80ae}.v{color:var(--pink);font-weight:600}
+.why{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-height:150px}
+.why h3{color:var(--cyan)}
+.why p{margin:0}
+.tune{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:end}
+.rows{display:grid;gap:12px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) 7em;gap:6px 14px;align-items:center}
+.track{position:relative;height:18px;background:rgba(157,116,255,.16);border-radius:9px}
+.track::after{content:"";position:absolute;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:var(--dim)}
+.bar{position:absolute;top:0;bottom:0;background:var(--pink);border-radius:9px}
+.val{font-weight:600;text-align:right}
+.axis{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1}}
+.cards{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card.me{border-color:var(--pink)}
+.card svg{display:block;width:100%;height:auto;margin-bottom:10px}
+.card p{margin:0}
+.tag{display:inline-block;font:600 13px "Chakra Petch",system-ui,sans-serif;color:#1a0716;background:var(--pink);border-radius:6px;padding:1px 8px;margin-bottom:8px}
+.extra{display:grid;gap:16px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.big{font:700 clamp(28px,4vw,40px)/1 "Chakra Petch",system-ui,sans-serif;color:var(--cyan);margin-bottom:6px}
+ul{margin:10px 0 0;padding-left:20px}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>How the paddle steers the ball</h1>
+<p class="lede">Your <code>ball.gd</code>, replaying one paddle hit. Pick where the ball lands and how the paddle moves, then press a step (or a line of code) to see which line runs and why it is written that way.</p>
+<div class="top">
+<div>
+<canvas id="cv" aria-label="Animated playfield: the ball falls onto the paddle, the script works out the landing offset, the paddle's push, the clamp and the new direction, then the ball flies off."></canvas>
+<p class="note">Slowed to 60% speed so you can follow it. Same sizes as your game: paddle 88 px, ball radius 8, SPEED 350.</p>
+<div class="ctl">
+<label for="land">Ball lands <b id="landv">+22 px</b> from the paddle's middle</label>
+<input type="range" id="land" min="-52" max="52" step="1" value="22">
+<div class="seg" role="radiogroup" aria-label="Paddle movement at the moment of the hit">
+<input type="radio" name="mv" id="mvl" value="-1"><label for="mvl">Moving left</label>
+<input type="radio" name="mv" id="mvs" value="0" checked><label for="mvs">Still</label>
+<input type="radio" name="mv" id="mvr" value="1"><label for="mvr">Moving right</label>
+</div>
+<div class="steps" id="steps"><button id="play">Pause</button></div>
+</div>
+</div>
+<div>
+<div class="code"><div class="head"><span>scripts/ball.gd</span><span>click a line</span></div><pre id="src"></pre></div>
+<div class="why" aria-live="polite"><h3 id="whyt"></h3><p id="whyp"></p></div>
+<div class="tune">
+<div><label for="maxa">MAX_BOUNCE_ANGLE <b id="maxv">60°</b></label><input type="range" id="maxa" min="30" max="80" step="5" value="60"></div>
+<div><label for="push">PADDLE_PUSH <b id="pushv">0.3</b></label><input type="range" id="push" min="0" max="0.6" step="0.05" value="0.3"></div>
+<button id="reset">Back to your file's numbers</button>
+</div>
+<p class="note">Try other numbers here; your file uses 60° and 0.3.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band deep">
+<div class="wrap">
+<h2>Tested in your game: aimed by the landing spot, always 350</h2>
+<p>Each row is a real run of a copy of your project in Godot 4.7.2: the angle the ball left at, measured from straight up. The speed came out at 350 every time.</p>
+<div class="rows" id="rows"></div>
+<div class="row" style="margin-top:6px"><span></span><div class="axis"><span>60° left</span><span>straight up</span><span>60° right</span></div><span></span></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Yes: aiming by where the ball lands is the standard way</h2>
+<p>The tutorials and forum answers I found all start from the same number: how far the ball landed from the paddle's middle. They differ in what they do with it. The push from the paddle's movement is a common extra, not a rule, and the 60° and 0.3 are a matter of taste.</p>
+<div class="cards" id="cards"></div>
+<div class="extra">
+<div class="card"><div class="big">4 · 12 · orange · red</div><h3>What the 1976 arcade original added</h3><p>Atari's Breakout sped the ball up after 4 hits, after 12 hits, and when it first reached the orange and red rows. Once the ball broke through to the top wall, the paddle shrank to half its size. Your game doesn't have either yet: both are easy next steps on top of this code.</p></div>
+<div class="card"><div class="big">0°</div><h3>One known catch: the dead-centre loop</h3><p>A hit exactly in the middle goes straight up. In a column with no bricks left, the ball can bounce up and down forever unless the player moves. Some games force a small minimum angle, for example by treating an offset of 0 as 0.1.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band deep">
+<div class="wrap">
+<h3>Sources</h3>
+<ul>
+<li><a href="https://coddy.tech/learn/courses/unity_game_brick_breaker/aim_with_the_paddle">Coddy: Aim with the paddle (Unity brick breaker course)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_Phaser/Randomizing_gameplay">MDN: Randomizing gameplay (2D Breakout game with Phaser)</a></li>
+<li><a href="https://forum.godotengine.org/t/change-ball-direction-in-breakout-game/67055">Godot Forum: Change ball direction in Breakout game</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Breakout_(video_game)">Wikipedia: Breakout (video game)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Pong">Wikipedia: Pong</a></li>
+<li><a href="https://forums.gamesalad.com/discussion/comment/539744/">GameSalad forums: an elegant coding solution to ball angles?</a></li>
+</ul>
+<p class="note">I couldn't find a reliable source for how the original Breakout split its paddle into angles; the eight-segment detail is Pong's.</p>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d'),pre=$('src');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={bg:'#0f0619',grid:'rgba(157,116,255,.10)',cyan:'#33e4ff',pink:'#ff3d9a',violet:'#9d74ff',ink:'#f4eeff',dim:'#bcaedb',ball:'#eafcff',pill:'rgba(15,6,25,.88)'};
+const SLOW=.6,V=350*SLOW,BX=240,Y0=322,YC=648;
+const st={s:reduce?5:0,t:reduce?2:0,play:!reduce,focus:null,dirty:true};
+let land=22,dir=0,maxa=60,push=.3,fz=14,sig='',whyKey='',lastS=-1;
+
+const W={
+speed:['Speed stays 350','SPEED is pixels per second. Every paddle hit rebuilds the velocity at exactly this length, so the ball never drifts faster or slower by accident.'],
+max:['Why a 60° cap','rotated() works in radians, and PI / 3 is 60°. Without a cap the ball could leave almost sideways: it would crawl upward and ping-pong between the walls for ages.'],
+half:['Why 44','Your CapsuleShape2D is 88 px long with its origin in the middle, so each end sits 44 px from the centre. Dividing by 44 turns pixels into a scale where the paddle runs from −1 to +1. The .0 makes it a decimal number (float).'],
+push:['Why only 0.3','A moving paddle adds 0.3 of the full tilt: 0.3 × 60° = 18°. It stays small on purpose, so where the ball lands still decides most of the angle.'],
+plat:['A handle on the paddle','The ball reads the paddle\'s position and velocity at the moment of the hit. Ball and Platform are both children of Main, so the path goes up one level first: ../Platform.'],
+ready:['The first serve','When the scene starts, the ball gets a velocity pointing straight down at SPEED.'],
+mac:['Move one tick','move_and_collide moves the ball by velocity × delta: one physics tick\'s worth. If the ball touches something on the way, it stops at the touch and returns a collision report; if not, it returns null.'],
+grp:['Was it the paddle?','A report counts as true and null as false, so this block runs only on the tick of a touch. get_collider() hands back the body that was hit. Only Platform carries the "paddle" group, so walls and bricks drop to else.'],
+off:['Where did it land?','position.x and platform.position.x are both centres. Subtracting gives how far right (+) or left (−) of the paddle\'s middle the ball touched, in pixels. Dividing by 44 turns that into the −1 … +1 scale drawn under the paddle.'],
+psh:['Add the paddle\'s push','Your paddle\'s velocity.x is only ever −450, 0 or +450: move_toward with a step of SPEED stops it in a single tick. sign() turns that into −1, 0 or +1, so this line adds −0.3, nothing, or +0.3.'],
+clp:['Keep it in range','The ball can touch the rounded ends up to 52 px out (44 plus its own 8 px radius), and the push adds 0.3 on top, so offset can reach about 1.5. clamp() pins it between −1 and +1, which caps the angle at MAX_BOUNCE_ANGLE.'],
+rot:['Turn the arrow, keep the speed','Vector2.UP is (0, −1): one unit pointing straight up. rotated() turns it by offset × 60°, and a positive angle turns right because y points down in Godot. Turning never changes the length, so × SPEED always gives 350. A plain bounce() would stop at the dashed arrow: a ball falling straight onto the flat top always mirrors straight back up, wherever it lands.'],
+els:['Everything else is a mirror','Walls and bricks use bounce(): the angle out equals the angle in. Only the paddle gets aimed, because it is the one thing the player controls.'],
+go:['Off it goes','From the next tick, move_and_collide carries the ball along its new velocity. When it reaches a wall, the else branch mirrors it, and the bounce line lights up.']
+};
+W.ifm=W.grp;W.bnc=W.els;
+
+const STEPS=[
+{n:'Fall',lines:['mac'],why:'mac'},
+{n:'Hit',lines:['ifm','grp'],why:'grp'},
+{n:'Offset',lines:['off'],why:'off'},
+{n:'Push',lines:['psh'],why:'psh'},
+{n:'Clamp',lines:['clp'],why:'clp'},
+{n:'Turn',lines:['rot'],why:'rot'},
+{n:'Leave',lines:['mac'],why:'go'}
+];
+const LINE_STEP={mac:0,ifm:1,grp:1,off:2,psh:3,clp:4,rot:5};
+const HOLD=[.95,.9,.9,.9,.9,1.6,1.1];
+
+const f2=v=>(v>.004?'+':v<-.004?'−':'')+Math.abs(v).toFixed(2);
+const n0=v=>{const r=Math.round(v);return (r<0?'−':'')+Math.abs(r)};
+const px0=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+' px';
+const ease=p=>1-(1-p)**3;
+const pad=s=>s.length>=37?s+' ':s.padEnd(37);
+
+function calc(){
+const raw=land/44,pushed=raw+dir*push,c=Math.max(-1,Math.min(1,pushed)),a=c*maxa*Math.PI/180;
+return {raw,pushed,c,a,deg:c*maxa,vx:Math.sin(a)*350,vy:-Math.cos(a)*350};
+}
+function dur(i,m){return [(YC-Y0)/V,1.4,2.4,2.2,2,2.8,Math.min(2.6,(YC-290)/(V*Math.cos(m.a)))+.6][i]}
+function fold(x){const a=10,w=460,r=(((x-a)%(2*w))+2*w)%(2*w);return a+(r<=w?r:2*w-r)}
+function wallT(m){const ux=Math.sin(m.a);if(Math.abs(ux)<.01)return Infinity;return ((ux>0?470:10)-BX)/(V*ux)}
+function padX(m){
+const px=BX-land;
+if(st.s===0&&dir){const T=dur(0,m),q=Math.min(1,Math.max(0,(st.t-(T-.4))/.4));return px-dir*108*(1-q)}
+return px;
+}
+function ballAt(s,t,m){
+if(s===0)return {x:BX,y:Y0+V*Math.min(t,dur(0,m))};
+if(s<6)return {x:BX,y:YC};
+const d=V*Math.max(0,t);return {x:fold(BX+Math.sin(m.a)*d),y:YC-Math.cos(m.a)*d};
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function line(x1,y1,x2,y2,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function glow(x1,y1,x2,y2,c,w){ctx.globalAlpha=.25;line(x1,y1,x2,y2,c,w*4);ctx.globalAlpha=1;line(x1,y1,x2,y2,c,w)}
+function arrow(x1,y1,x2,y2,c,w,dash){
+if(dash)ctx.setLineDash([6,5]);line(x1,y1,x2,y2,c,w);ctx.setLineDash([]);
+const an=Math.atan2(y2-y1,x2-x1),h=11;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x2,y2);
+ctx.lineTo(x2-h*Math.cos(an-.45),y2-h*Math.sin(an-.45));ctx.lineTo(x2-h*Math.cos(an+.45),y2-h*Math.sin(an+.45));ctx.closePath();ctx.fill();
+}
+function marker(x,y,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x-7,y-15);ctx.lineTo(x+7,y-15);ctx.closePath();ctx.fill()}
+function font(){ctx.font=`600 ${fz}px "Chakra Petch", system-ui, sans-serif`;ctx.textBaseline='middle'}
+function txt(s,x,y,c){font();ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function tag(s,x,y,c,al){
+font();ctx.textAlign='left';const w=ctx.measureText(s).width,h=fz*1.45;
+let x0=al==='left'?x:al==='right'?x-w:x-w/2;x0=Math.max(10,Math.min(470-w,x0));
+ctx.fillStyle=C.pill;rr(x0-6,y-h/2,w+12,h,6);ctx.fill();ctx.fillStyle=c;ctx.fillText(s,x0,y+1);
+}
+function paddle(x){rr(x-44,656,88,16,8);ctx.fillStyle=C.violet;ctx.fill();ctx.strokeStyle=C.cyan;ctx.globalAlpha=.25;ctx.lineWidth=7;ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke()}
+function dot(x,y,r,c,a){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1}
+
+function gauge(px,m,s,t){
+const y=692,p=ease(Math.min(1,t/.7));
+ctx.setLineDash([3,4]);line(px-66,y,px+66,y,'rgba(188,174,219,.4)',2);ctx.setLineDash([]);
+line(px-44,y,px+44,y,C.dim,3);
+[[-1,'−1'],[0,'0'],[1,'+1']].forEach(([v,l])=>{line(px+v*44,y-5,px+v*44,y+5,C.dim,2);txt(l,px+v*44,y+17,C.dim)});
+const v=s===2?m.raw*p:s===3?m.raw+(m.pushed-m.raw)*p:s===4?m.pushed+(m.c-m.pushed)*p:m.c;
+line(px,y,px+v*44,y,C.pink,5);
+if(s>=4&&Math.abs(m.pushed)>1)marker(px+m.pushed*44,y,'rgba(255,61,154,.35)');
+marker(px+v*44,y,C.pink);
+}
+
+function overlay(s,t,m,px,b){
+const p=ease(Math.min(1,t/.7)),row=588;
+if(s===0)tag('velocity = (0, 350)',b.x+18,b.y,C.cyan,'left');
+else if(s===1){
+ctx.globalAlpha=1-p;ctx.strokeStyle=C.pink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(BX,656,8+p*26,0,7);ctx.stroke();ctx.globalAlpha=1;
+tag('touched Platform, which is in group "paddle"',BX,row,C.ink);
+}
+else if(s===2){ctx.setLineDash([4,4]);line(BX,658,BX,688,C.pink,2);ctx.setLineDash([]);tag(`${px0(land)} ÷ 44 = ${f2(m.raw)}`,BX,row,C.pink)}
+else if(s===3){
+if(dir){arrow(px+dir*50,664,px+dir*(50+44*p),664,C.cyan,3);tag(`velocity.x = ${dir<0?'−':''}450`,px+dir*72,618,C.cyan)}
+tag(dir?`sign(${dir<0?'−':''}450) × ${+push.toFixed(2)} = ${f2(dir*push)}  →  ${f2(m.pushed)}`:`paddle still: + 0  →  ${f2(m.pushed)}`,BX,row,C.pink);
+}
+else if(s===4)tag(Math.abs(m.pushed)>1?`clamp(${f2(m.pushed)}, −1, +1) = ${f2(m.c)}`:`${f2(m.c)} is already inside −1 … +1`,BX,row,C.pink);
+else if(s===5){
+const aa=m.a*ease(Math.min(1,t/1.1)),L=118,tx=BX+Math.sin(aa)*L,ty=YC-Math.cos(aa)*L;
+arrow(BX,YC,BX,YC-L,C.dim,2,true);tag('Vector2.UP',BX,YC-L-18,C.dim);
+if(Math.abs(aa)>.02){
+ctx.strokeStyle=C.cyan;ctx.lineWidth=2;ctx.beginPath();ctx.arc(BX,YC,54,-Math.PI/2,-Math.PI/2+aa,aa<0);ctx.stroke();
+const mid=-Math.PI/2+aa/2;tag(`${Math.round(Math.abs(aa)*180/Math.PI)}°`,BX+Math.cos(mid)*80,YC+Math.sin(mid)*80,C.cyan);
+}
+arrow(BX,YC,tx,ty,C.pink,4);
+tag(`× 350  →  velocity (${n0(m.vx)}, ${n0(m.vy)}), speed 350`,BX,352,C.pink);
+}
+}
+
+function draw(m){
+const Wd=cv.clientWidth;if(!Wd)return;
+const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(Wd*dpr),h=Math.round(Wd*420/480*dpr);
+if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+const k=w/480;ctx.setTransform(k,0,0,k,0,-300*k);
+fz=(Wd<520?13:14)*480/Wd;
+const s=st.s,t=st.t,px=padX(m),b=ballAt(s,t,m);
+ctx.fillStyle=C.bg;ctx.fillRect(0,300,480,420);
+ctx.beginPath();for(let x=40;x<480;x+=40){ctx.moveTo(x,300);ctx.lineTo(x,720)}for(let y=340;y<720;y+=40){ctx.moveTo(0,y);ctx.lineTo(480,y)}
+ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.stroke();
+glow(2,300,2,720,C.cyan,2);glow(478,300,478,720,C.cyan,2);
+[C.pink,C.violet,C.cyan,C.pink,C.violet,C.cyan,C.pink,C.violet].forEach((c,i)=>{ctx.globalAlpha=.85;ctx.fillStyle=c;rr(8+i*58.5,302,54,16,3);ctx.fill()});ctx.globalAlpha=1;
+if(s>=2&&s<=5)gauge(px,m,s,t);
+paddle(px);
+if(s===0||s===6)for(let i=7;i>=1;i--){const tt=t-i*.045;if(tt<0)continue;const q=ballAt(s,tt,m);dot(q.x,q.y,8*(1-i/10),C.cyan,.28*(1-i/8))}
+dot(b.x,b.y,14,C.cyan,.22);dot(b.x,b.y,8,C.ball,1);
+overlay(s,t,m,px,b);
+}
+
+function src(m){
+const ma=maxa===60?'PI / 3':`deg_to_rad(${maxa})`,pu=String(+push.toFixed(2));
+return [
+['extends CharacterBody2D'],[''],
+['const SPEED = 350','speed'],
+[pad(`const MAX_BOUNCE_ANGLE = ${ma}`)+`# ${maxa}°: the most the paddle can tilt the ball sideways`,'max'],
+[pad('const PADDLE_HALF_LENGTH = 44.0')+'# the paddle\'s capsule is 88 px long','half'],
+[pad(`const PADDLE_PUSH = ${pu}`)+'# how much a moving paddle tilts the ball its way','push'],
+['@onready var platform: CharacterBody2D = $"../Platform"','plat'],[''],
+['# making sure the ball first go down at game start'],
+['func _ready():'],
+['\tvelocity = Vector2.DOWN * SPEED','ready'],[''],
+['func _physics_process(delta: float):'],
+['\tvar movement = move_and_collide(velocity * delta)','mac'],
+['\tif movement:','ifm'],
+['\t\t# did the ball hit the paddle?'],
+['\t\tif movement.get_collider().is_in_group("paddle"):','grp'],
+['\t\t\t# where on the paddle did it land? -1 = left end, 0 = middle, +1 = right end'],
+['\t\t\tvar offset = (position.x - platform.position.x) / PADDLE_HALF_LENGTH','off',f2(m.raw)],
+['\t\t\t# a moving paddle pushes the ball a little in its direction'],
+['\t\t\toffset += sign(platform.velocity.x) * PADDLE_PUSH','psh',f2(m.pushed)],
+['\t\t\toffset = clamp(offset, -1.0, 1.0)','clp',f2(m.c)],
+[`\t\t\t# send it up, tilted by offset (up to ${maxa}°), always at the same speed`],
+['\t\t\tvelocity = Vector2.UP.rotated(offset * MAX_BOUNCE_ANGLE) * SPEED','rot',`(${n0(m.vx)}, ${n0(m.vy)})`],
+['\t\telse:','els'],
+['\t\t\t# walls and bricks: mirror off the surface'],
+['\t\t\tvelocity = velocity.bounce(movement.get_normal())','bnc']
+];
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(s){
+const i=s.indexOf('#'),code=i<0?s:s.slice(0,i),com=i<0?'':s.slice(i);
+const h=esc(code).replace(/"[^"]*"/g,x=>`<i class=s>${x}</i>`).replace(/\b(extends|const|var|func|if|else)\b/g,'<i class=k>$1</i>');
+return h+(com?`<i class=c>${esc(com)}</i>`:'');
+}
+function active(m){
+const set=new Set(st.focus?[st.focus]:STEPS[st.s].lines);
+if(!st.focus&&st.s===6){const tw=wallT(m);if(st.t>=tw&&st.t<tw+.45)set.add('bnc')}
+return set;
+}
+function renderCode(m){
+const on=active(m),L=src(m),sg=[...on].join()+'|'+L.map(l=>l[0]+(l[2]||'')).join('\n');
+if(sg===sig)return;sig=sg;
+pre.innerHTML=L.map(([s,k,v])=>`<span class="ln${k?' ck':''}${on.has(k)?' on':''}"${k?` data-k="${k}" tabindex="0" role="button"`:''}>${hl(s)||' '}${v?`<i class=v>  # → ${v}</i>`:''}</span>`).join('');
+}
+function updWhy(){
+const k=st.focus||STEPS[st.s].why;if(k===whyKey)return;whyKey=k;
+$('whyt').textContent=W[k][0];$('whyp').textContent=W[k][1];
+}
+function setPlay(v){st.play=v;$('play').textContent=v?'Pause':'Play';if(v)st.focus=null;st.dirty=true}
+function goStep(i){st.s=i;st.t=HOLD[i];setPlay(false);st.focus=null}
+function focusLine(k){
+if(k in LINE_STEP)goStep(LINE_STEP[k]);else setPlay(false);
+st.focus=k;st.dirty=true;
+}
+
+$('steps').insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<button class="st" data-s="${i}" aria-pressed="false">${x.n}</button>`).join(''));
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='play')setPlay(!st.play);else goStep(+b.dataset.s)});
+pre.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(el)focusLine(el.dataset.k)});
+pre.addEventListener('keydown',e=>{const el=e.target.closest('[data-k]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();focusLine(el.dataset.k)}});
+
+function labels(){$('landv').textContent=px0(land);$('maxv').textContent=maxa+'°';$('pushv').textContent=String(+push.toFixed(2))}
+function readInputs(){
+land=+$('land').value;dir=+document.querySelector('input[name=mv]:checked').value;maxa=+$('maxa').value;push=+$('push').value;
+labels();st.dirty=true;
+}
+function syncInputs(){$('land').value=land;$('mv'+(dir<0?'l':dir>0?'r':'s')).checked=true;$('maxa').value=maxa;$('push').value=push;labels();st.dirty=true}
+document.addEventListener('input',e=>{if(e.target.closest('.ctl,.tune'))readInputs()});
+document.addEventListener('change',e=>{if(e.target.name==='mv')readInputs()});
+$('reset').addEventListener('click',()=>{maxa=60;push=.3;syncInputs()});
+
+const T=[['Middle, paddle still',0],['30 px right of the middle',41],['30 px left of the middle',-41],['Right end of the paddle',60],['Middle, paddle moving right',20],['Middle, paddle moving left',-20]];
+$('rows').innerHTML=T.map(([l,a])=>{const w=Math.abs(a)/60*50;return `<div class="row"><span>${l}</span><div class="track">${a?`<div class="bar" style="left:${a>0?50:50-w}%;width:${w}%"></div>`:''}</div><span class="val">${a?Math.abs(a)+'° '+(a>0?'right':'left'):'straight up'}</span></div>`}).join('');
+
+function fan(list,zones){
+const cx=100,cy=96;
+const seg=zones?Array.from({length:zones-1},(_,i)=>`<line x1="${60+80/zones*(i+1)}" y1="${cy}" x2="${60+80/zones*(i+1)}" y2="${cy+8}" stroke="#0f0619" stroke-width="2"/>`).join(''):'';
+return `<svg viewBox="0 0 200 110" aria-hidden="true"><rect x="60" y="${cy}" width="80" height="8" rx="4" fill="#9d74ff"/>${seg}${list.map(([d,l])=>{const a=d*Math.PI/180,x=(cx+Math.sin(a)*l).toFixed(1),y=(cy-Math.cos(a)*l).toFixed(1);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ff3d9a" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="4" fill="#33e4ff"/>`}).join('')}</svg>`;
+}
+const side=[-75,-50,-25,0,25,50,75].map(vx=>[Math.atan2(vx,60)*180/Math.PI,Math.hypot(vx,60)]);
+const A=[
+{me:1,t:'Landing spot → angle, same speed',fan:fan([-60,-40,-20,0,20,40,60].map(d=>[d,78])),p:'Yours. The offset from the middle, scaled to −1 … +1, becomes an angle, and the speed is rebuilt at a fixed length. The Coddy Unity brick-breaker course and Godot forum answers do the same.'},
+{t:'Landing spot → sideways speed only',fan:fan(side),p:'Set velocity.x from the offset and leave velocity.y alone. Shorter code (MDN\'s Phaser Breakout tutorial uses this idea), but the tilted shots travel faster than the straight ones: look at the arrow lengths.'},
+{t:'Fixed zones on the paddle',fan:fan([-60,-30,0,30,60].map(d=>[d,78]),5),p:'Cut the paddle into segments, each with its own angle. Pong split its paddle into eight. It feels chunkier: a small move doesn\'t change the shot.'},
+{t:'Mirror plus the paddle\'s movement',fan:fan([-36,0,36].map(d=>[d,78])),p:'Your first idea: bounce(), then add part of the paddle\'s velocity. Works with a paddle that speeds up smoothly. Yours jumps between 0 and 450, so on its own it gives only three shots; that\'s why it is just the 0.3 push here.'}
+];
+$('cards').innerHTML=A.map(c=>`<div class="card${c.me?' me':''}">${c.fan}${c.me?'<span class="tag">your code</span>':''}<h3>${c.t}</h3><p>${c.p}</p></div>`).join('');
+
+let last=performance.now();
+function frame(now){
+const dt=Math.min(.05,(now-last)/1000);last=now;
+const m=calc();
+if(st.play){st.t+=dt;let d=dur(st.s,m);while(st.t>=d){st.t-=d;st.s=(st.s+1)%7;st.focus=null;d=dur(st.s,m)}st.dirty=true}
+if(st.dirty){draw(m);renderCode(m);updWhy();st.dirty=false}
+if(st.s!==lastS){lastS=st.s;document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===st.s)))}
+requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{st.dirty=true});ro.observe(cv);
+document.fonts?.ready?.then(()=>{sig='';st.dirty=true});
+document.fonts?.addEventListener?.('loadingdone',()=>{sig='';st.dirty=true});
+
+function start(d){
+if(d&&typeof d.land==='number'){land=d.land;dir=d.dir;maxa=d.maxa;push=d.push}
+syncInputs();setPlay(st.play);requestAnimationFrame(frame);
+}
+start({});
+}
+</script>
+</body>
+</html>

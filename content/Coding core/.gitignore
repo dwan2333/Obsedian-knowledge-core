@@ -1,0 +1,17 @@
+# Obsidian per-device UI state — changes constantly on every machine,
+# causes sync conflicts between devices. Never worth versioning.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+
+# Python bytecode — never worth versioning
+__pycache__/
+*.pyc
+
+# Keep the local Obsidian Git helper out of the parent repository.
+/.obsidian/plugins/obsidian-git/obsidian_askpass.sh
+
+# Quartz respects these patterns. Both instruction files remain tracked in Git.
+/AGENTS.md
+/CLAUDE.md

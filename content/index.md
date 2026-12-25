@@ -11,6 +11,7 @@ This vault is organized as a hub-and-spoke knowledge system, with main topic are
 ## Sections
 
 - **[Mathematics](Mathematics/)** — Introduction to Probability (Blitzstein & Hwang), linear algebra (Lay, *Linear Algebra and Its Applications*), complex numbers & Euler's formula, logarithms, trigonometry, the Pythagorean theorem, π, precalculus, and mental-math tricks
+- **[Coding Core](<Coding core/>)** — Python and NumPy, data structures and algorithms, Git and GitHub, Conda environments, and game development with Godot
 - **[Poker](Poker/)** — Pot odds, equity fundamentals, and "The Course" study notes — strategy and hand analysis
 - **[Finance](Finance/)** — Futures, stablecoins, treasury bonds, and the interest rate system (the Federal Reserve, overnight markets, and hedge fund Treasury trades); markets, instruments, and frameworks
 - **[Vocabulary](<Vocabulary/Vocabulary (Main).md>)** — A growing, cross-linked map of words by theme, scenario, and domain, with example sentences and register notes

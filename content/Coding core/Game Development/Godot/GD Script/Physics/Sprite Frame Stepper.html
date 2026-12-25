@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Frame Stepper</title>
+<meta name="description" content="An interactive stepper that runs a three-line Godot _process script one line and one frame at a time. A blue arrow sprite turns and moves in a circle on a dark Godot-style 2D viewport while a script panel shows each line's live values. Includes a pixel-grid zoom of one frame's step, explanations of rotation, rotated() and delta, and a table checking the maths against frames captured from a running game. Like a debugger walkthrough or a GDScript motion explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE everyday learning, calm and exact like a debugger session
+   IDEA Godot's own editor: the 2D viewport, the script editor with the debugger's current-line arrow, the remote Inspector
+   PICTURE the live viewport: an arrow sprite circling, the UP ghost, the rotation arc, the velocity arrow; a pixel-grid zoom of one step
+   COLOUR editor grey; pink = rotation, blue = velocity, yellow = position and steps; Godot's red x and green y axes
+   TYPE Noto Sans for the interface, JetBrains Mono for code (Godot's editor fonts)
+   LAYOUT laptop: viewport with controls and zoom on the left, script and Inspector on the right; phone: title, viewport, controls, zoom, script */
+:root{color-scheme:dark;--bg:#1c2027;--panel:#252a33;--panel2:#2e3540;--line:#3a4150;--ink:#e9ecf1;--mute:#a7b0be;--rot:#ff8fb1;--vel:#5cb6ff;--pos:#ffd479;--x:#ff6262;--y:#7cd85e;--godot:#478cbf;--game:#4d4d4d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{padding-top:clamp(20px,3vw,36px);padding-bottom:14px}
+h1{font-weight:700;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;max-width:70ch;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+p code,li code,td code{font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"view ctrl" "view zoom" "code insp";gap:14px 16px;padding-bottom:12px}
+.va{grid-area:view;display:flex;flex-direction:column;gap:10px}
+.ctrlp{grid-area:ctrl}
+.zoom{grid-area:zoom}
+.ed{grid-area:code}
+.insp{grid-area:insp}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view{flex:1;min-height:380px;border-radius:10px;overflow:hidden;background:#15181e;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin:0}
+.legend b{font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 15px "Noto Sans",sans-serif;cursor:pointer}
+.btn:hover{background:#38404d}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--godot);border-color:var(--godot);color:#fff}
+.btn.pri:hover{background:#5599cc}
+.opts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.opts label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+select{width:100%;min-height:44px;font:16px "Noto Sans",sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.status{margin:14px 0 0;font-size:15px;min-height:3.1em}
+.keys{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.zoom{margin:0;display:flex;flex-direction:column}
+.zf{flex:1;min-height:230px;background:var(--game);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.zoom figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+.ed{background:#1f242c;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.edhead{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.edhead span:last-child{color:var(--mute)}
+.src{overflow-x:auto;padding:10px 0;font:14px/1.75 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.ln{white-space:pre;padding-right:14px}
+.note{white-space:pre-wrap;padding-right:14px}
+.ln::before{content:attr(data-n);display:inline-block;width:3.6em;padding-right:1.1em;text-align:right;color:#69717f}
+.ln.cur{background:rgba(92,182,255,.14)}
+.ln.cur::before{content:"\25B6  " attr(data-n);color:var(--vel)}
+.note{font-size:13px;color:#939cab;padding-left:84px;padding-bottom:2px}
+.kw{color:#ff7085}.ty{color:#42ffc2}.nu{color:#a1ffe0}.fn{color:#57b3ff}.mv{color:#bce0ff}
+.c-rot{color:var(--rot)}.c-vel{color:var(--vel)}.c-pos{color:var(--pos)}
+.insp h3{margin:0 0 8px;font-size:15px}
+.insp h3+p{margin:-4px 0 8px;font-size:13px;color:var(--mute)}
+.log{margin-top:16px}
+.log table{font-size:13px}
+.log th,.log td{padding:5px 8px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;margin:0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0;font:14px "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.band{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(20px,3vw,40px)}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 18px}
+h3{line-height:1.25}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card svg{width:100%;height:auto;max-height:200px;background:var(--game);border-radius:8px;display:block}
+.card h3{margin:0;font-size:18px}
+.card pre{margin:0;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;background:#1f242c;padding:8px 10px;border-radius:6px}
+.card ul,.two ul{margin:0;padding-left:20px}
+li{margin:5px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:13px;vertical-align:bottom;white-space:normal}
+td{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.note2{font-size:14px;color:var(--mute);margin:12px 0 0}
+.foot{font-size:13px;color:var(--mute);padding-bottom:32px}
+svg text{font:14px "Noto Sans",sans-serif;paint-order:stroke;stroke:var(--game);stroke-width:4px;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--vel);outline-offset:2px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "ctrl" "zoom" "code" "insp"}.cards,.two{grid-template-columns:minmax(0,1fr)}.view{min-height:300px}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}h2{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<h1>Your sprite, one frame at a time</h1>
+<p>This is your <code>sprite_2d.gd</code>, run the way Godot runs it. <b>Step line</b> runs one line, <b>Next frame</b> runs all three. The blue dart stands in for the Godot icon: its point is the icon's top.</p>
+</header>
+
+<main>
+<section class="wrap work" aria-label="Frame stepper">
+<div class="va">
+<div class="fig view" id="viewBox"><svg id="vsvg" role="img" aria-label="Game window with the arrow sprite, the arc showing its rotation and the arrow showing its velocity"></svg></div>
+<p class="legend"><span class="c-rot"><b>pink</b> rotation</span><span class="c-vel"><b>blue</b> velocity (where it would be in 1 s)</span><span class="c-pos"><b>yellow</b> position and its path</span><span>(0, 0) is the window's top-left corner</span></p>
+</div>
+<div class="panel ctrlp">
+<div class="btns">
+<button class="btn pri" id="bLine" type="button">Step line</button>
+<button class="btn" id="bFrame" type="button">Next frame</button>
+<button class="btn" id="bPlay" type="button">Play</button>
+<button class="btn" id="bReset" type="button">Reset</button>
+</div>
+<div class="opts">
+<div><label for="sTiming">Frame timing (delta)</label>
+<select id="sTiming">
+<option value="real">Your real first frames, then 280 Hz</option>
+<option value="hz280">280 Hz, your screen</option>
+<option value="hz60">60 Hz screen</option>
+<option value="hz10">10 fps, to see the steps</option>
+</select></div>
+<div><label for="sSpeed">Play speed</label>
+<select id="sSpeed">
+<option value="1">Real time</option>
+<option value="0.25">Quarter speed</option>
+<option value="0.05">1/20 speed</option>
+</select></div>
+</div>
+<p class="status" id="status" aria-live="polite">Godot is about to call _process for frame 1.</p>
+<p class="keys">Keys: right arrow steps a line, Shift + right arrow runs a frame, Space plays or pauses.</p>
+</div>
+<figure class="zoom">
+<div class="fig zf" id="zoomBox"><svg id="zsvg" role="img" aria-label="Magnified view of the last frame's step on a pixel grid"></svg></div>
+<figcaption id="zcap">One frame's step, magnified.</figcaption>
+</figure>
+
+<div class="ed">
+<div class="edhead"><span class="mono">sprite_2d.gd</span><span id="frameTag">frame 1, line 8 next</span></div>
+<div class="src">
+<div class="ln" data-n="1"><span class="kw">extends</span> <span class="ty">Sprite2D</span></div>
+<div class="ln" data-n="2"></div>
+<div class="ln" data-n="3"><span class="kw">var</span> speed = <span class="nu">400</span></div>
+<div class="ln" data-n="4"><span class="kw">var</span> angular_speed = <span class="ty">PI</span></div>
+<div class="ln" data-n="5"></div>
+<div class="ln" data-n="6"></div>
+<div class="ln" data-n="7"><span class="kw">func</span> <span class="fn">_process</span>(delta):</div>
+<div class="ln" id="L8" data-n="8">	<span class="mv">rotation</span> += angular_speed * delta</div>
+<div class="note" id="a8"># not run yet</div>
+<div class="ln" data-n="9"></div>
+<div class="ln" id="L10" data-n="10">	<span class="kw">var</span> velocity = <span class="ty">Vector2</span>.UP.<span class="fn">rotated</span>(<span class="mv">rotation</span>) * speed</div>
+<div class="note" id="a10"># not run yet</div>
+<div class="ln" data-n="11"></div>
+<div class="ln" id="L12" data-n="12">	<span class="mv">position</span> += velocity * delta</div>
+<div class="note" id="a12"># not run yet</div>
+</div>
+</div>
+<div class="panel insp">
+<h3>Inspector, while the game runs</h3>
+<dl>
+<dt>frame</dt><dd id="iFrame">not started</dd>
+<dt>delta</dt><dd id="iDelta">–</dd>
+<dt>time</dt><dd id="iTime">0 s</dd>
+<dt class="c-rot">rotation</dt><dd id="iRot">0</dd>
+<dt class="c-vel">velocity</dt><dd id="iVel">–</dd>
+<dt class="c-pos">position</dt><dd id="iPos">(570, 316)</dd>
+</dl>
+<div class="log">
+<h3>Frame by frame</h3>
+<p>Newest first. The turn each frame is π × delta, so it follows delta.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Frame</th><th>delta (s)</th><th>Turned</th><th>rotation</th><th>Step (px)</th></tr></thead>
+<tbody id="logBody"><tr><td colspan="5">No frames yet</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap band" aria-labelledby="h-lines">
+<h2 id="h-lines">What each line does in one frame</h2>
+<div class="cards">
+<article class="card">
+<h3>Line 8 turns the sprite</h3>
+<svg viewBox="0 0 240 172" role="img" aria-label="A dial: each frame adds a small slice to the rotation angle, clockwise from up">
+<circle cx="120" cy="88" r="52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+<line x1="120" y1="88" x2="120" y2="36" stroke="rgba(255,255,255,.6)" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M120,88 L146,42.97 A52,52 0 0 1 165.03,62 Z" fill="rgba(255,143,177,.35)" stroke="#ff8fb1" stroke-width="1.5"/>
+<line x1="120" y1="88" x2="146" y2="42.97" stroke="rgba(255,143,177,.6)" stroke-width="3"/>
+<line x1="120" y1="88" x2="165.03" y2="62" stroke="#ff8fb1" stroke-width="3"/>
+<circle cx="120" cy="88" r="4" fill="#e9ecf1"/>
+<text x="114" y="32" text-anchor="end" fill="#e9ecf1">up = 0</text>
+<text x="150" y="36" fill="#ff8fb1">before</text>
+<text x="177" y="66" fill="#ff8fb1">after</text>
+<text x="120" y="166" text-anchor="middle" fill="#e9ecf1">+ angular_speed × delta</text>
+</svg>
+<pre><span class="mv">rotation</span> += angular_speed * delta</pre>
+<ul>
+<li><code>rotation</code> is the sprite's angle in radians. Every Node2D has it, and your script gets it through <code>extends Sprite2D</code>.</li>
+<li>Each frame adds π × that frame's <code>delta</code>. On your 280 Hz screen that is π × 0.00357 ≈ 0.0112 rad, about 0.64°. The slice above is drawn about 50 times bigger.</li>
+<li>Godot draws the sprite at whatever angle <code>rotation</code> holds, so changing the number is what turns the picture.</li>
+</ul>
+</article>
+<article class="card">
+<h3>Line 10 builds the direction arrow</h3>
+<svg viewBox="0 0 240 172" role="img" aria-label="Vector2.UP points straight up, rotated turns it clockwise by the rotation angle, and times speed stretches it to 400">
+<defs><marker id="kb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5cb6ff"/></marker><marker id="kw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e9ecf1"/></marker></defs>
+<line x1="95" y1="135" x2="175.35" y2="39.25" stroke="#5cb6ff" stroke-width="3" marker-end="url(#kb)"/>
+<line x1="95" y1="135" x2="95" y2="100" stroke="#e9ecf1" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#kw)"/>
+<path d="M95,115 A20,20 0 0 1 107.86,119.68" fill="none" stroke="#ff8fb1" stroke-width="3"/>
+<circle cx="95" cy="135" r="4" fill="#ffd479"/>
+<text x="87" y="104" text-anchor="end" fill="#e9ecf1">Vector2.UP</text>
+<text x="124" y="124" fill="#ff8fb1">.rotated()</text>
+<text x="182" y="42" fill="#5cb6ff">× speed</text>
+<text x="120" y="164" text-anchor="middle" fill="#e9ecf1">a new arrow every frame</text>
+</svg>
+<pre><span class="kw">var</span> velocity = <span class="ty">Vector2</span>.UP.<span class="fn">rotated</span>(<span class="mv">rotation</span>) * speed</pre>
+<ul>
+<li>It starts from the constant <code>Vector2.UP</code>, which is (0, −1): straight up on screen, because y counts downward.</li>
+<li><code>.rotated(rotation)</code> turns it clockwise by the <b>total</b> angle so far, the same angle as the picture. So the arrow always leaves the dart's point.</li>
+<li><code>* speed</code> stretches it to 400: "400 pixels per second this way". <code>var</code> makes it temporary, so it's rebuilt every frame and thrown away when <code>_process</code> ends.</li>
+</ul>
+</article>
+<article class="card">
+<h3>Line 12 takes one small step</h3>
+<svg viewBox="0 0 240 172" role="img" aria-label="Short straight steps, each turned a little more than the last, bend into a circle">
+<defs><marker id="ky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffd479"/></marker></defs>
+<path d="M30,140 A100,100 0 0 1 180,53.4" fill="none" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4" stroke-width="2"/>
+<line x1="130" y1="140" x2="130" y2="44" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4" stroke-width="1.5"/>
+<polyline points="30,140 33.4,114.1 43.4,90 59.3,69.3 80,53.4 104.1,43.4 130,40 155.9,43.4 180,53.4" fill="none" stroke="#ffd479" stroke-width="2.5" marker-mid="url(#ky)" marker-end="url(#ky)"/>
+<circle cx="30" cy="140" r="4" fill="#ffd479"/>
+<circle cx="130" cy="140" r="3" fill="#e9ecf1"/>
+<text x="30" y="162" text-anchor="middle" fill="#ffd479">start</text>
+<text x="130" y="162" text-anchor="middle" fill="#e9ecf1">r = 400 ÷ π ≈ 127 px</text>
+<text x="236" y="32" text-anchor="end" fill="#ffd479">velocity × delta</text>
+</svg>
+<pre><span class="mv">position</span> += velocity * delta</pre>
+<ul>
+<li><code>velocity * delta</code> is one frame's share of the 400 px/s arrow: 400 × 0.00357 ≈ 1.43 px on your screen.</li>
+<li>Each step is straight, but each frame's arrow is turned a little more, so the steps bend into a circle.</li>
+<li>The circle's radius is speed ÷ angular_speed = 400 ÷ π ≈ 127 px, and one lap takes 2 s.</li>
+</ul>
+</article>
+</div>
+</section>
+
+<section class="wrap band two" aria-label="Rotation and captured frames">
+<div>
+<h2>Only line 8 changes rotation</h2>
+<ul>
+<li>It starts at the Inspector's <b>Transform → Rotation</b> value, 0° in your scene, when the game starts.</li>
+<li>Each frame line 8 adds <code>angular_speed * delta</code>. <code>angular_speed</code> never changes (π rad, half a turn per second). <code>delta</code> is the part that changes, because Godot measures every frame.</li>
+<li>Nothing else in your script writes <code>rotation</code>. Line 10 only reads it.</li>
+<li>A positive angle turns clockwise on screen, because y points down.</li>
+<li>It never wraps back to 0. After 10 seconds it holds 31.4 rad (1800°, five full turns). Every full turn (2π) points the same way, so <code>rotated()</code> gives the same arrow.</li>
+<li><code>rotation</code> belongs to Node2D, which Sprite2D extends. Godot reads it every time it draws, so your script never draws anything itself.</li>
+</ul>
+</div>
+<div>
+<h2>Checked against your running game</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Frame</th><th>rotation (rad)</th><th>Change</th><th>delta = change ÷ π</th><th>Position Godot reported</th><th>Position from lines 8–12</th></tr></thead>
+<tbody id="capBody"></tbody>
+</table>
+</div>
+<p class="note2">I paused your game through Godot AI and advanced it one frame at a time. <code>rotation</code> grew by the same 0.01122 rad each frame. Dividing by π gives a delta of 0.00357 s, which is 1/280 s: your screen's rate. Putting those numbers through lines 8 to 12 lands on the position Godot reported, to a hundredth of a pixel.</p>
+</div>
+</section>
+</main>
+<footer class="wrap foot">Start values come from your scene: position (570, 316), rotation 0. The "real first frames" timing replays the deltas you printed. Game frames captured on 8 December 2026 in Godot 4.7.2.</footer>
+
+<script>
+{
+const SPEED=400,ANG=Math.PI,R=SPEED/ANG,TAU=Math.PI*2;
+const START={x:570,y:316,rot:0};
+const TIMING={
+  real:{first:[1/60,0.00921266666667,0.00049,0.000309,1/300,1/300,1/300,1/240,1/270],after:1/280},
+  hz280:{first:[],after:1/280},
+  hz60:{first:[],after:1/60},
+  hz10:{first:[],after:1/10}
+};
+const CAP=[
+  {tick:324,rot:3.79998469352722,x:799.159912109375,y:395.354705810547},
+  {tick:325,rot:3.81120324134827,x:798.273315429688,y:396.474670410156},
+  {tick:326,rot:3.82242178916931,x:797.374206542969,y:397.584625244141}
+];
+const $=id=>document.getElementById(id);
+const vsvg=$('vsvg'),zsvg=$('zsvg'),sT=$('sTiming'),sS=$('sSpeed');
+const num=(n,d)=>{const v=Math.abs(n)<0.5*10**-d?0:n;return v.toFixed(d).replace('-','−')};
+const vec=(x,y,d)=>'('+num(x,d)+', '+num(y,d)+')';
+const deg=r=>r*180/Math.PI;
+const sp=(c,t)=>'<span class="'+c+'">'+t+'</span>';
+const mark=(id,c)=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>';
+const txt=(x,y,t,c,a)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+(a||'start')+'">'+t+'</text>';
+const put=(W,H,x,y,t,c,a)=>{
+  const w=t.length*7.6;let px=x,an=a||'start';
+  if(an==='start'&&px+w>W-6){px=W-6;an='end';}
+  else if(an==='end'&&px-w<6){px=6;an='start';}
+  else if(an==='middle')px=Math.min(Math.max(px,w/2+6),W-w/2-6);
+  if(an==='start')px=Math.max(px,6);
+  if(an==='end')px=Math.min(px,W-6);
+  return txt(px,Math.min(Math.max(y,18),H-8),t,c,an);
+};
+let S,playing=false,acc=0,last=0,raf=0;
+const deltaFor=i=>{const t=TIMING[sT.value];return i<t.first.length?t.first[i]:t.after};
+
+function reset(){
+  S={frame:0,t:0,rot:START.rot,x:START.x,y:START.y,pc:0,d:null,dRot:null,prevRot:null,prevX:null,prevY:null,vx:null,vy:null,sx:null,sy:null,ran:[false,false,false],trail:[[START.x,START.y]],log:[]};
+}
+function line(){
+  if(S.pc===0){S.d=deltaFor(S.frame);S.prevRot=S.rot;S.dRot=ANG*S.d;S.rot+=S.dRot;S.ran=[true,false,false];}
+  else if(S.pc===1){S.vx=SPEED*Math.sin(S.rot);S.vy=-SPEED*Math.cos(S.rot);S.ran[1]=true;}
+  else{S.prevX=S.x;S.prevY=S.y;S.sx=S.vx*S.d;S.sy=S.vy*S.d;S.x+=S.sx;S.y+=S.sy;S.t+=S.d;S.frame++;S.ran[2]=true;S.trail.push([S.x,S.y]);if(S.trail.length>3000)S.trail.shift();S.log.unshift([S.frame,S.d,deg(S.dRot),deg(S.rot),Math.hypot(S.sx,S.sy)]);if(S.log.length>6)S.log.pop();}
+  S.pc=(S.pc+1)%3;
+}
+function runFrame(){do{line()}while(S.pc!==0)}
+
+function ui(){
+  const lines=[$('L8'),$('L10'),$('L12')];
+  lines.forEach((el,i)=>el.classList.toggle('cur',i===S.pc));
+  const running=S.pc!==0,fno=running?S.frame+1:S.frame;
+  $('frameTag').textContent=S.frame===0&&!running?'frame 1, line 8 next':'frame '+(running?fno:S.frame+1)+', line '+[8,10,12][S.pc]+' next';
+  $('a8').innerHTML=S.ran[0]?'# π × '+num(S.d,6)+' = +'+num(S.dRot,5)+' rad (+'+num(deg(S.dRot),2)+'°)  →  rotation = '+sp('c-rot',num(S.rot,5)+' ('+num(deg(S.rot),1)+'°)'):'# not run yet';
+  $('a10').innerHTML=S.ran[1]?'# UP (0, −1) turned '+num(deg(S.rot),1)+'° = '+vec(Math.sin(S.rot),-Math.cos(S.rot),3)+' × 400 = '+sp('c-vel',vec(S.vx,S.vy,1)):(S.ran[0]?'# next: reads the rotation line 8 just set':'# not run yet');
+  $('a12').innerHTML=S.ran[2]?'# '+vec(S.vx,S.vy,1)+' × '+num(S.d,6)+' = '+sp('c-pos',vec(S.sx,S.sy,3))+'  →  position = '+sp('c-pos',vec(S.x,S.y,2)):'# not run yet';
+  $('iFrame').textContent=running?fno+' (running)':(S.frame===0?'not started':S.frame+' (finished)');
+  $('iDelta').textContent=S.d===null?'next: '+num(deltaFor(0),6)+' s':num(S.d,6)+' s ('+Math.round(1/S.d)+' fps)';
+  $('iTime').textContent=num(S.t,4)+' s';
+  $('iRot').textContent=num(S.rot,5)+' rad, '+num(deg(S.rot),1)+'°';
+  $('iVel').textContent=S.vx===null?'–':vec(S.vx,S.vy,1)+(running?'':', gone once _process ends');
+  $('iPos').textContent=vec(S.x,S.y,2);
+  $('logBody').innerHTML=S.log.length?S.log.map(r=>'<tr><td>'+r[0]+'</td><td>'+num(r[1],6)+'</td><td class="c-rot">+'+num(r[2],2)+'°</td><td>'+num(r[3],2)+'°</td><td class="c-pos">'+num(r[4],2)+'</td></tr>').join(''):'<tr><td colspan="5">No frames yet</td></tr>';
+  let st;
+  if(S.pc===0)st=(S.frame===0?'Godot is about to call _process for frame 1 with delta = ':'Frame '+S.frame+' finished. Frame '+(S.frame+1)+' gets delta = ')+num(deltaFor(S.frame),6)+' s.';
+  else if(S.pc===1)st='Line 8 ran: the picture is now turned '+num(deg(S.rot),2)+'° from up. Next, line 10 builds the arrow.';
+  else st='Line 10 ran: velocity points '+num(deg(S.rot),1)+'° clockwise from up, 400 long. Next, line 12 moves the sprite.';
+  $('status').textContent=st;
+}
+
+function drawView(){
+  const W=vsvg.clientWidth,H=vsvg.clientHeight;if(!W||!H)return;
+  const nar=W<640,rg=nar?[380,100,1060,540]:[0,0,1152,648];
+  const k=Math.min(W/(rg[2]-rg[0]),H/(rg[3]-rg[1]));
+  const ox=(W-(rg[2]-rg[0])*k)/2-rg[0]*k,oy=(H-(rg[3]-rg[1])*k)/2-rg[1]*k;
+  const X=x=>ox+x*k,Y=y=>oy+y*k;
+  let h='<defs>'+mark('mv','var(--vel)')+mark('mx','var(--x)')+mark('my','var(--y)')+mark('mu','#e9ecf1')+'</defs>';
+  h+='<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+1152*k+'" height="'+648*k+'" fill="var(--game)"/>';
+  for(let g=64;g<1152;g+=64)h+='<line x1="'+X(g)+'" y1="'+Y(0)+'" x2="'+X(g)+'" y2="'+Y(648)+'" stroke="rgba(255,255,255,.05)"/>';
+  for(let g=64;g<648;g+=64)h+='<line x1="'+X(0)+'" y1="'+Y(g)+'" x2="'+X(1152)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,.05)"/>';
+  const ax=X(Math.max(rg[0],0))+16,ay=Y(Math.max(rg[1],0))+16;
+  h+='<line x1="'+ax+'" y1="'+ay+'" x2="'+(ax+52)+'" y2="'+ay+'" stroke="var(--x)" stroke-width="2.5" marker-end="url(#mx)"/>'+txt(ax+60,ay+5,'+x','var(--x)');
+  h+='<line x1="'+ax+'" y1="'+ay+'" x2="'+ax+'" y2="'+(ay+52)+'" stroke="var(--y)" stroke-width="2.5" marker-end="url(#my)"/>'+txt(ax-4,ay+74,'+y (down)','var(--y)');
+  const cx=X(START.x+R),cy=Y(START.y);
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R*k+'" fill="none" stroke="rgba(255,255,255,.28)" stroke-dasharray="5 6" stroke-width="1.5"/>';
+  let lab=put(W,H,cx,Y(START.y+R)+22,nar?'radius ≈ 127 px':'path: radius 400 ÷ π ≈ 127 px','#d5dae2','middle');
+  h+='<polyline points="'+S.trail.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')+'" fill="none" stroke="var(--pos)" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/>';
+  if(S.sx!==null&&Math.hypot(S.sx,S.sy)*k>5)h+=S.trail.slice(-60).map(p=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3" fill="var(--pos)"/>').join('');
+  const px=X(S.x),py=Y(S.y),rr=82*k,dg=deg(S.rot);
+  h+='<g transform="translate('+px+' '+py+') rotate('+dg+') scale('+k+')"><path d="M0,-58L36,40L0,20L-36,40Z" fill="var(--godot)" stroke="#fff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0,-58L0,20L-36,40Z" fill="#6aa8d8"/></g>';
+  h+='<line x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+(py-rr)+'" stroke="#e9ecf1" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mu)" opacity=".85"/>';
+  if(!nar)lab+=put(W,H,px-10,py-rr-6,'Vector2.UP','#e9ecf1','end');
+  const a=((S.rot%TAU)+TAU)%TAU,turns=Math.floor(S.rot/TAU);
+  if(S.prevRot!==null){const pa=S.prevRot;h+='<line x1="'+px+'" y1="'+py+'" x2="'+(px+rr*Math.sin(pa))+'" y2="'+(py-rr*Math.cos(pa))+'" stroke="var(--rot)" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>';}
+  if(a>1e-4){
+    const x2=px+rr*Math.sin(a),y2=py-rr*Math.cos(a);
+    h+='<path d="M'+px+' '+py+'L'+px+' '+(py-rr)+'A'+rr+' '+rr+' 0 '+(a>Math.PI?1:0)+' 1 '+x2+' '+y2+'Z" fill="rgba(255,143,177,.16)" stroke="var(--rot)" stroke-width="2"/>';
+    const m=a/2,lr=rr+30,lx=px+lr*Math.sin(m),ly=py-lr*Math.cos(m)+5;
+    lab+=put(W,H,lx,ly,'rotation '+num(dg,0)+'°'+(turns>0?' ('+turns+' full turn'+(turns>1?'s':'')+' +'+num(deg(a),0)+'°)':''),'var(--rot)',Math.sin(m)>=0?'start':'end');
+  }
+  if(S.vx!==null){
+    const ex=X(S.x+S.vx),ey=Y(S.y+S.vy),L=Math.hypot(ex-px,ey-py)||1,ux=(ex-px)/L,uy=(ey-py)/L;
+    h+='<line x1="'+px+'" y1="'+py+'" x2="'+ex+'" y2="'+ey+'" stroke="var(--vel)" stroke-width="3" marker-end="url(#mv)"/>';
+    lab+=put(W,H,ex+ux*14,ey+uy*14+5,nar?'velocity':'velocity, 400 px per second','var(--vel)',ux>0.35?'start':ux<-0.35?'end':'middle');
+  }
+  h+='<circle cx="'+px+'" cy="'+py+'" r="4.5" fill="var(--pos)" stroke="#1c2027" stroke-width="1.5"/>';
+  vsvg.innerHTML=h+lab;
+}
+
+function drawZoom(){
+  const W=zsvg.clientWidth,H=zsvg.clientHeight;if(!W||!H)return;
+  if(S.sx===null){zsvg.innerHTML=txt(W/2,H/2,'Run a frame to see its step','#d5dae2','middle');$('zcap').textContent="One frame's step, magnified.";return;}
+  const L=Math.hypot(S.sx,S.sy)||1e-9,z=Math.min(0.5*Math.min(W,H)/L,600);
+  const mx=(S.prevX+S.x)/2,my=(S.prevY+S.y)/2,X=x=>W/2+(x-mx)*z,Y=y=>H/2+(y-my)*z;
+  let h='<defs>'+mark('mz','var(--pos)')+'</defs>';
+  if(z>=8){
+    for(let i=Math.floor(mx-W/2/z);i<=Math.ceil(mx+W/2/z);i++)h+='<line x1="'+X(i)+'" y1="0" x2="'+X(i)+'" y2="'+H+'" stroke="rgba(255,255,255,.12)"/>';
+    for(let j=Math.floor(my-H/2/z);j<=Math.ceil(my+H/2/z);j++)h+='<line x1="0" y1="'+Y(j)+'" x2="'+W+'" y2="'+Y(j)+'" stroke="rgba(255,255,255,.12)"/>';
+  }
+  const ux=S.sx/L,uy=S.sy/L,bx=X(S.prevX),by=Y(S.prevY),ax=X(S.x),ay=Y(S.y);
+  h+='<line x1="'+bx+'" y1="'+by+'" x2="'+(ax-ux*8)+'" y2="'+(ay-uy*8)+'" stroke="var(--pos)" stroke-width="3" marker-end="url(#mz)"/>';
+  h+='<circle cx="'+bx+'" cy="'+by+'" r="5" fill="#c9ced8"/><circle cx="'+ax+'" cy="'+ay+'" r="5" fill="var(--pos)"/>';
+  const an=u=>u>0.35?'start':u<-0.35?'end':'middle',cl=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+  h+=put(W,H,bx-ux*14,by-uy*14+5,'before','#e9ecf1',an(-ux));
+  h+=put(W,H,ax+ux*14,ay+uy*14+5,'after','var(--pos)',an(ux));
+  h+=put(W,H,W/2-uy*26,H/2+ux*26+5,'step '+vec(S.sx,S.sy,2),'var(--pos)',an(-uy));
+  zsvg.innerHTML=h;
+  $('zcap').textContent=(z>=8?'Zoom ×'+Math.round(z)+'. Each grey square is one pixel of your game. ':'Zoom ×'+num(z,1)+'. ')+'This step is '+num(L,2)+' px long.';
+}
+
+function capTable(){
+  $('capBody').innerHTML=CAP.map((c,i)=>{
+    if(i===0)return '<tr><td>'+c.tick+'</td><td>'+num(c.rot,5)+'</td><td>–</td><td>–</td><td>'+vec(c.x,c.y,2)+'</td><td>–</td></tr>';
+    const p=CAP[i-1],dr=c.rot-p.rot,d=dr/ANG,vx=SPEED*Math.sin(c.rot),vy=-SPEED*Math.cos(c.rot);
+    return '<tr><td>'+c.tick+'</td><td>'+num(c.rot,5)+'</td><td>+'+num(dr,5)+'</td><td>'+num(d,6)+' s (1/'+Math.round(1/d)+')</td><td>'+vec(c.x,c.y,2)+'</td><td>'+vec(p.x+vx*d,p.y+vy*d,2)+'</td></tr>';
+  }).join('');
+}
+
+function render(){ui();drawView();drawZoom();}
+function pause(){playing=false;cancelAnimationFrame(raf);$('bPlay').textContent='Play';}
+function tick(ts){
+  if(!playing)return;
+  acc+=Math.min((ts-last)/1000,0.1)*parseFloat(sS.value);last=ts;
+  let n=0;
+  while(n++<4000){const d=deltaFor(S.frame);if(acc<d)break;runFrame();acc-=d;}
+  render();raf=requestAnimationFrame(tick);
+}
+function play(){
+  if(playing)return;
+  if(S.pc!==0)runFrame();
+  playing=true;acc=0;last=performance.now();$('bPlay').textContent='Pause';raf=requestAnimationFrame(tick);
+}
+$('bLine').addEventListener('click',()=>{pause();line();render();});
+$('bFrame').addEventListener('click',()=>{pause();runFrame();render();});
+$('bPlay').addEventListener('click',()=>{playing?pause():play();});
+$('bReset').addEventListener('click',()=>{pause();reset();render();});
+sT.addEventListener('change',()=>{pause();reset();render();});
+document.addEventListener('keydown',e=>{
+  const tag=e.target.tagName;if(tag==='SELECT'||tag==='INPUT'||tag==='TEXTAREA')return;
+  if(e.key==='ArrowRight'){e.preventDefault();pause();e.shiftKey?runFrame():line();render();}
+  else if(e.key===' '&&tag!=='BUTTON'){e.preventDefault();playing?pause():play();}
+});
+const ro=new ResizeObserver(()=>{drawView();drawZoom();});
+ro.observe($('viewBox'));ro.observe($('zoomBox'));
+reset();capTable();render();
+}
+</script>
+</body>
+</html>

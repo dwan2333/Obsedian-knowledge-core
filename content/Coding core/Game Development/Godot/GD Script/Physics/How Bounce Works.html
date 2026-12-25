@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How bounce() works</title>
+<meta name="description" content="An animated explainer of Godot's Vector2.bounce() for a Breakout ball. A neon playfield shows the ball hitting a paddle, wall, brick or rounded paddle end, then splits its velocity into the part going into the surface and the part running along it, subtracts the into part once (a slide) and twice (a bounce), beside the matching GDScript lines with live numbers. Also shows tested results and why the normal must be one unit long.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--bg:#160a26;--deep:#0f0619;--panel:#21103a;--line:#3d2466;--ink:#f4eeff;--dim:#bcaedb;--cyan:#33e4ff;--pink:#ff3d9a;--violet:#9d74ff;--yellow:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--cyan)}
+b{color:var(--pink)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.deep{background:var(--deep)}
+.lede{color:var(--dim);margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-weight:600}
+.key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.top{display:grid;gap:clamp(16px,2.4vw,32px);grid-template-columns:minmax(0,1fr);margin-top:20px}
+@media(min-width:980px){.top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+canvas{display:block;width:100%;aspect-ratio:480/380;border-radius:14px;border:1px solid var(--line);background:var(--deep)}
+.note{font-size:14px;color:var(--dim);margin:8px 0 0}
+.ctl{display:grid;gap:10px;margin-top:14px}
+label{font-weight:600}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--pink)}
+.row2{display:grid;gap:4px 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px "Chakra Petch",system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06222b}
+.pre button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#1a0716}
+#play{background:var(--pink);border-color:var(--pink);color:#1a0716;min-width:84px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.code{background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.code .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 14px "JetBrains Mono",ui-monospace,monospace;color:var(--dim)}
+pre{margin:0;padding:10px 0;overflow-x:auto;font:13.5px/1.7 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.ln{display:block;width:max-content;min-width:100%;padding:0 14px 0 11px;border-left:3px solid transparent}
+.ln.ck{cursor:pointer}
+.ln.ck:hover{background:rgba(157,116,255,.12)}
+.ln.on{background:rgba(255,61,154,.18);border-left-color:var(--pink)}
+pre i{font-style:normal}
+.k{color:#c9a8ff}.c{color:#8f80ae}.v{color:var(--pink);font-weight:600}
+.why{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-height:150px}
+.why h3{color:var(--cyan)}
+.why p{margin:0}
+.formula{margin-top:12px;padding:12px 16px;border-radius:14px;border:1px solid var(--pink);font:600 16px "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;white-space:nowrap}
+.cards{display:grid;gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card svg{display:block;width:100%;height:auto;margin-bottom:8px}
+.card p{margin:0;font-size:15px}
+.duo{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.duo .card{padding:18px}
+.bad{border-color:var(--pink)}
+.big{font:700 clamp(26px,4vw,38px)/1.1 "Chakra Petch",system-ui,sans-serif;color:var(--cyan);margin:12px 0 2px;overflow-wrap:anywhere}
+.bad .big{color:var(--pink)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>How bounce() picks the new direction</h1>
+<p class="lede">The normal says which way is "out". bounce() splits the ball's velocity into the part going into the surface and the part running along it, then takes the into part away twice. Pick a surface, set the hit angle, and step through.</p>
+<div class="key"><span style="color:var(--ink)">velocity</span><span style="color:var(--cyan)">normal n</span><span style="color:var(--pink)">into part</span><span style="color:var(--yellow)">along part</span></div>
+<div class="top">
+<div>
+<canvas id="cv" aria-label="Animated diagram: the ball hits a surface, the normal appears, the velocity splits into an into part and an along part, the into part is subtracted once (slide) and twice (bounce), and the ball flies off at the mirrored angle."></canvas>
+<p class="note">Arrows are drawn to scale: the white velocity arrow is always 350 long; the normal is drawn longer than 1 so you can see it.</p>
+<div class="ctl">
+<div class="btns pre" id="pre" role="group" aria-label="Surface"></div>
+<div class="row2">
+<div><label for="th">Ball hits <b id="thv">49°</b> off head-on</label><input type="range" id="th" min="-75" max="75" step="1" value="-49"></div>
+<div><label for="tilt">Surface tilt <b id="tiltv">−90°</b></label><input type="range" id="tilt" min="-180" max="180" step="1" value="-90"></div>
+</div>
+<div class="btns" id="steps"><button id="play">Pause</button></div>
+</div>
+</div>
+<div>
+<div class="code"><div class="head"><span>bounce() written out by hand</span><span>click a line</span></div><pre id="src"></pre></div>
+<div class="why" aria-live="polite"><h3 id="whyt"></h3><p id="whyp"></p></div>
+<div class="formula">velocity.bounce(n) = velocity − 2 × velocity.dot(n) × n</div>
+<p class="note">Your ball.gd keeps the one-line bounce(). The four lines here are the same math, spelled out so you can watch each part.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band deep">
+<div class="wrap">
+<h2>Tested in your game: same numbers as Godot's bounce()</h2>
+<p>A copy of your project in Godot 4.7.2 ran each case through <code>velocity.bounce(n)</code> and through the formula by hand. Both gave these results, and the speed never changed. Dashed: coming in. White: going out. Cyan: the normal.</p>
+<div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Why the normal has to be 1 unit long</h2>
+<p><code>dot()</code> only measures "how much of the velocity points along n" when n is 1 long. On 2026-12-19 you passed <code>Vector2.UP * SPEED</code>, which is 350 long. The same falling ball, velocity (0, 350):</p>
+<div class="duo">
+<div class="card"><h3>n = (0, −1): what get_normal() gives</h3><div class="big">−350</div><p>velocity.dot(n): exactly the speed going into the paddle.</p><div class="big">(0, −350)</div><p>After the bounce: straight back up at 350.</p></div>
+<div class="card bad"><h3>n = (0, −350): Vector2.UP * SPEED</h3><div class="big">−122,500</div><p>velocity.dot(n): 350 times too big.</p><div class="big">(0, −85,749,650)</div><p>What the formula would give. Godot refuses instead, with "The normal Vector2 (0.0, -350.0)must be normalized": the error your run printed 81 times.</p></div>
+</div>
+<p class="note" style="margin-top:16px">get_normal() always returns a length-1 arrow, so passing it straight in is safe. Next door: <a id="next" href="Paddle%20Steering%20Explained.html">Paddle steering explained</a>, why the paddle doesn't use bounce().</p>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d'),pre=$('src');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={bg:'#0f0619',grid:'rgba(157,116,255,.10)',cyan:'#33e4ff',pink:'#ff3d9a',violet:'#9d74ff',yellow:'#ffd23f',ink:'#f4eeff',dim:'#bcaedb',solid:'#2a1648',pill:'rgba(15,6,25,.88)',ball:'#eafcff'};
+const D=Math.PI/180,P={x:240,y:200},R=11,K=130/350,NL=62;
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k});
+const dot=(a,b)=>a.x*b.x+a.y*b.y,len=a=>Math.hypot(a.x,a.y),unit=a=>mul(a,1/(len(a)||1));
+const rot=(a,r)=>({x:a.x*Math.cos(r)-a.y*Math.sin(r),y:a.x*Math.sin(r)+a.y*Math.cos(r)});
+const ease=p=>1-(1-p)**3;
+const st={s:reduce?5:0,t:reduce?2:0,play:!reduce,focus:null,dirty:true};
+let tilt=-90,th=-49,preset='wall',fz=14,sig='',whyKey='',lastS=-1;
+
+const PRE={
+top:{name:'Paddle top',n:[0,-1],v:[247,247],shape:'paddle',edge:C.cyan},
+wall:{name:'Right wall',n:[-1,0],v:[229,-265],shape:'wall',edge:C.cyan},
+brick:{name:'Brick bottom',n:[0,1],v:[120,-329],shape:'brick',edge:C.violet},
+end:{name:"Paddle's round end",n:[-0.6,-0.8],v:[0,350],shape:'end',edge:C.cyan}
+};
+
+const W={
+mac:['Move one tick','move_and_collide moves the ball by velocity × delta and stops at the first touch. The white arrow is the velocity: which way the ball is heading, 350 long.'],
+nor:['The normal: which way is "out"','get_normal() gives an arrow exactly 1 unit long, pointing straight out of whatever the ball touched, at the touch point. It knows nothing about the ball, only the surface: (0, −1) on the paddle top, (−1, 0) on the right wall.'],
+dot:['How much goes into the surface?','dot() multiplies the matching parts and adds them up. The answer is how much of the velocity points along n. Negative means against n, so into the surface. It measures correctly only because n is 1 long.'],
+into:['Split the velocity in two','amount × n turns that number back into an arrow: the into part (pink). What is left, velocity − into, runs along the surface (yellow). Put yellow and pink end to end and you get the original velocity back.'],
+once:['Subtract once: a slide','Take the into part away once and it is gone. Only the along part is left, so the ball would skim along the surface. That is exactly what move_and_slide does to velocity.'],
+twice:['Subtract twice: a bounce','Take it away a second time and the into part now points out of the surface. The along part never changed, and the out part is as big as the into part was, so the speed stays 350 and the picture is a mirror image across the normal.'],
+go:['Off it goes','From the next tick the ball flies along the new velocity. The two arcs match: angle in = angle out, both measured from the normal.'],
+bnc:['The one line in your ball.gd','velocity.bounce(n) does the four lines above in one go: velocity − 2 × velocity.dot(n) × n. On a copy of your game, Godot\'s bounce() and the hand-written math gave the same numbers in every case further down.']
+};
+W.ifc=W.nor;
+const STEPS=[
+{n:'Approach',lines:['mac'],why:'mac'},
+{n:'Touch',lines:['ifc','nor'],why:'nor'},
+{n:'Measure',lines:['dot'],why:'dot'},
+{n:'Split',lines:['into'],why:'into'},
+{n:'Slide',lines:['once'],why:'once'},
+{n:'Bounce',lines:['twice'],why:'twice'},
+{n:'Leave',lines:['mac'],why:'go'}
+];
+const LINE_STEP={mac:0,ifc:1,nor:1,dot:2,into:3,once:4,twice:5,bnc:5};
+const DUR=[1,1.8,2.6,2.6,2.4,2.8,1.8],HOLD=[.6,1.3,1.3,1.3,1.3,1.6,.7];
+
+const n0=v=>{const r=Math.round(v);return (r<0?'−':'')+Math.abs(r).toLocaleString('en-US')};
+const f2=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+Math.abs(r)};
+const par=s=>s.startsWith('−')?`(${s})`:s;
+const V=a=>`(${n0(a.x)}, ${n0(a.y)})`,VN=a=>`(${f2(a.x)}, ${f2(a.y)})`;
+
+function geo(){
+const n={x:Math.sin(tilt*D),y:-Math.cos(tilt*D)};
+const v=mul(rot(mul(n,-1),th*D),350);
+const amount=dot(v,n),into=mul(n,amount),along=sub(v,into),out=sub(along,into);
+return {n,v,amount,into,along,out};
+}
+function applyPreset(k){
+const p=PRE[k],n=unit({x:p.n[0],y:p.n[1]}),vh=unit({x:p.v[0],y:p.v[1]}),b=mul(n,-1);
+tilt=Math.atan2(n.x,-n.y)/D;th=Math.atan2(b.x*vh.y-b.y*vh.x,dot(b,vh))/D;preset=k;sync();
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function line(a,b,c,w,dash){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}
+function arrow(a,b,c,w,dash){
+if(len(sub(b,a))<2)return;
+line(a,b,c,w,dash);const an=Math.atan2(b.y-a.y,b.x-a.x),h=8+w*1.5;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(b.x,b.y);
+ctx.lineTo(b.x-h*Math.cos(an-.42),b.y-h*Math.sin(an-.42));ctx.lineTo(b.x-h*Math.cos(an+.42),b.y-h*Math.sin(an+.42));ctx.closePath();ctx.fill();
+}
+const lerp=(a,b,p)=>add(a,mul(sub(b,a),p));
+function font(sz){ctx.font=`600 ${sz||fz}px "Chakra Petch", system-ui, sans-serif`;ctx.textBaseline='middle'}
+function txt(s,p,c){font();ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(s,p.x,p.y)}
+function tag(s,p,c){
+font();ctx.textAlign='left';let w=ctx.measureText(s).width,sz=fz;
+if(w>452){sz=fz*452/w;font(sz);w=ctx.measureText(s).width}
+const h=sz*1.45;let x0=Math.max(12,Math.min(468-w,p.x-w/2)),y=Math.max(h/2+4,Math.min(376-h/2,p.y));
+ctx.fillStyle=C.pill;rr(x0-6,y-h/2,w+12,h,6);ctx.fill();ctx.fillStyle=c;ctx.fillText(s,x0,y+1);
+}
+function dotc(p,r,c,a){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.globalAlpha=1}
+function arcBetween(c,a1,a2,r,col){
+let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,r,a1,a1+d,d<0);ctx.stroke();return a1+d/2;
+}
+
+function solid(g){
+const n=g.n,S=sub(P,mul(n,R)),sh=preset==='custom'?'slab':PRE[preset].shape,edge=preset==='custom'?C.violet:PRE[preset].edge;
+let lp;
+if(sh==='end'){const c=sub(S,mul(n,40));rr(c.x-40,c.y-40,460,80,40);lp={x:c.x+110,y:c.y}}
+else{
+ctx.save();ctx.translate(S.x,S.y);ctx.rotate(Math.atan2(n.x,-n.y));
+if(sh==='paddle')rr(-170,0,340,30,15);else if(sh==='brick')rr(-110,0,220,44,5);else{ctx.beginPath();ctx.rect(-600,0,1200,400)}
+ctx.restore();
+const tv={x:-n.y,y:n.x};lp=add(sub(S,mul(n,sh==='paddle'?15:sh==='brick'?22:34)),mul(tv,sh==='slab'||sh==='wall'?0:95));
+if(sh==='wall'||sh==='slab')lp=sub(S,mul(n,60));
+}
+ctx.fillStyle=C.solid;ctx.fill();
+ctx.strokeStyle=edge;ctx.globalAlpha=.25;ctx.lineWidth=8;ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.stroke();
+txt(preset==='custom'?'surface':PRE[preset].name.replace(' top','').replace(' bottom',''),lp,C.dim);
+}
+
+function ballAt(s,t,g){
+if(s===0){const q=Math.min(1,t/DUR[0]);return add(P,mul(unit(g.v),-170*(1-q)))}
+if(s===6)return add(P,mul(unit(g.out),230*Math.max(0,t)));
+return P;
+}
+
+function draw(g){
+const Wd=cv.clientWidth;if(!Wd)return;
+const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(Wd*dpr),h=Math.round(Wd*380/480*dpr);
+if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+const k=w/480;ctx.setTransform(k,0,0,k,0,0);fz=(Wd<520?13:14)*480/Wd;
+ctx.fillStyle=C.bg;ctx.fillRect(0,0,480,380);
+ctx.beginPath();for(let x=40;x<480;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,380)}for(let y=20;y<380;y+=40){ctx.moveTo(0,y);ctx.lineTo(480,y)}
+ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.stroke();
+solid(g);
+const s=st.s,t=st.t,p=ease(Math.min(1,t/.8)),b=ballAt(s,t,g);
+const A=sub(P,mul(g.v,K)),F=sub(P,mul(g.into,K)),E=add(P,mul(g.along,K)),O=add(P,mul(g.out,K)),Ntip=add(P,mul(g.n,NL));
+const n=g.n,tv={x:-n.y,y:n.x},bottom={x:240,y:356};
+if(s===0){arrow(b,add(b,mul(unit(g.v),58)),C.ink,3);tag(`velocity = ${V(g.v)}, speed 350`,bottom,C.ink)}
+if(s>=1&&s<=5)arrow(A,P,s>=3?'rgba(244,238,255,.45)':C.ink,3);
+if(s>=2&&s<=5){line(sub(P,mul(n,240)),add(P,mul(n,240)),'rgba(51,228,255,.25)',1.5,[5,6])}
+if(s===1){
+const S=sub(P,mul(n,R));ctx.globalAlpha=1-p;ctx.strokeStyle=C.pink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(S.x,S.y,6+p*26,0,7);ctx.stroke();ctx.globalAlpha=1;
+}
+if(s===1){arrow(P,lerp(P,Ntip,p),C.cyan,3);tag('n',add(Ntip,mul(n,16)),C.cyan)}
+if(s===1)tag(`movement.get_normal() = ${VN(g.n)}, 1 unit long`,bottom,C.cyan);
+if(s===2){
+line(A,F,'rgba(188,174,219,.6)',1.5,[3,4]);line(lerp(P,F,p),P,C.pink,6);arrow(P,Ntip,C.cyan,2);tag('n',add(lerp(P,Ntip,.6),mul(tv,(Math.sign(dot(sub(A,P),tv))||1)*-22)),C.cyan);
+tag(`velocity.dot(n) = ${par(n0(g.v.x))} × ${par(f2(n.x))} + ${par(n0(g.v.y))} × ${par(f2(n.y))} = ${n0(g.amount)}`,bottom,C.pink);
+}
+if(s>=3&&s<=5){
+arrow(A,lerp(A,F,s===3?p:1),C.yellow,4);arrow(F,P,C.pink,4);
+const side=Math.sign(dot(sub(A,P),tv))||1;
+tag('along',add(lerp(A,F,.5),mul(n,20)),C.yellow);
+tag('into',add(lerp(F,P,.5),mul(tv,-side*26)),C.pink);
+}
+if(s===3)tag(`into = ${n0(g.amount)} × ${VN(n)} = ${V(g.into)}   along = ${V(g.along)}`,bottom,C.ink);
+if(s===4){arrow(P,lerp(P,E,p),C.yellow,4);tag(`velocity − into = ${V(g.along)}: the slide`,bottom,C.yellow)}
+if(s===5){
+arrow(P,E,C.yellow,4);const q=ease(Math.min(1,t/1));arrow(E,lerp(E,O,q),C.pink,4);if(q>.6)arrow(P,O,C.ink,4);
+tag(`velocity − into again = ${V(g.out)}: the bounce`,bottom,C.ink);
+}
+if(s===6){
+arrow(A,P,'rgba(244,238,255,.35)',2);arrow(P,O,'rgba(244,238,255,.35)',2);
+line(P,add(P,mul(n,90)),'rgba(51,228,255,.6)',2,[5,5]);
+const an=Math.round(Math.abs(th));
+if(an>=1){
+const an_=Math.atan2(n.y,n.x),ai=Math.atan2(A.y-P.y,A.x-P.x),ao=Math.atan2(O.y-P.y,O.x-P.x);
+const m1=arcBetween(P,an_,ai,44,C.cyan),m2=arcBetween(P,an_,ao,52,C.cyan);
+tag(`${an}°`,{x:P.x+Math.cos(m1)*72,y:P.y+Math.sin(m1)*72},C.cyan);tag(`${an}°`,{x:P.x+Math.cos(m2)*80,y:P.y+Math.sin(m2)*80},C.cyan);
+}
+tag(`angle in ${an}° = angle out ${an}°, speed 350 → 350`,bottom,C.cyan);
+}
+if(s===0||s===6)for(let i=7;i>=1;i--){const tt=t-i*.045;if(tt<0)continue;dotc(ballAt(s,tt,g),R*(1-i/10),C.cyan,.28*(1-i/8))}
+dotc(b,R+6,C.cyan,.22);dotc(b,R,C.ball,1);
+}
+
+function src(g){
+return [
+['func _physics_process(delta: float):'],
+['\tvar movement = move_and_collide(velocity * delta)','mac',`velocity ${V(g.v)}`],
+['\tif movement:','ifc'],
+['\t\tvar n = movement.get_normal()','nor',VN(g.n)],
+['\t\tvar amount = velocity.dot(n)','dot',n0(g.amount)],
+['\t\tvar into = amount * n','into',V(g.into)],
+['\t\tvelocity -= into','once',`${V(g.along)}  once: the slide`],
+['\t\tvelocity -= into','twice',`${V(g.out)}  twice: the bounce`],
+['\t\t# the four lines above are what this one line does:'],
+['\t\t# velocity = velocity.bounce(movement.get_normal())','bnc']
+];
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(s){
+const i=s.indexOf('#'),code=i<0?s:s.slice(0,i),com=i<0?'':s.slice(i);
+return esc(code).replace(/\b(func|var|if)\b/g,'<i class=k>$1</i>')+(com?`<i class=c>${esc(com)}</i>`:'');
+}
+function active(){return new Set(st.focus?[st.focus]:STEPS[st.s].lines)}
+function renderCode(g){
+const on=active(),L=src(g),sg=[...on].join()+'|'+L.map(l=>l[0]+(l[2]||'')).join('\n');
+if(sg===sig)return;sig=sg;
+pre.innerHTML=L.map(([s,k,v])=>`<span class="ln${k?' ck':''}${on.has(k)?' on':''}"${k?` data-k="${k}" tabindex="0" role="button"`:''}>${hl(s)||' '}${v?`<i class=v>   # → ${esc(v)}</i>`:''}</span>`).join('');
+}
+function updWhy(){const k=st.focus||STEPS[st.s].why;if(k===whyKey)return;whyKey=k;$('whyt').textContent=W[k][0];$('whyp').textContent=W[k][1]}
+function setPlay(v){st.play=v;$('play').textContent=v?'Pause':'Play';if(v)st.focus=null;st.dirty=true}
+function goStep(i){st.s=i;st.t=HOLD[i];setPlay(false);st.focus=null}
+function focusLine(k){if(k in LINE_STEP)goStep(LINE_STEP[k]);else setPlay(false);st.focus=k;st.dirty=true}
+
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}" aria-pressed="false">${PRE[k].name}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)});
+$('steps').insertAdjacentHTML('beforeend',STEPS.map((x,i)=>`<button class="st" data-s="${i}" aria-pressed="false">${x.n}</button>`).join(''));
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='play')setPlay(!st.play);else goStep(+b.dataset.s)});
+pre.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(el)focusLine(el.dataset.k)});
+pre.addEventListener('keydown',e=>{const el=e.target.closest('[data-k]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();focusLine(el.dataset.k)}});
+$('th').addEventListener('input',()=>{th=+$('th').value;sync(true)});
+$('tilt').addEventListener('input',()=>{tilt=+$('tilt').value;preset='custom';sync(true)});
+
+function sync(fromSlider){
+if(!fromSlider){$('th').value=Math.round(th);$('tilt').value=Math.round(tilt)}
+const a=Math.round(th);$('thv').textContent=`${Math.abs(a)}°`;
+$('tiltv').textContent=n0(tilt)+'°';
+document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===preset)));
+st.dirty=true;
+}
+
+const T=[
+['Straight down onto the paddle top',[0,350],[0,-1],[0,-350],0],
+['45° onto the paddle top',[247,247],[0,-1],[247,-247],0],
+['Into the right wall',[229,-265],[-1,0],[-229,-265],0],
+['Up into a brick\'s bottom',[120,-329],[0,1],[120,329],0],
+['Straight down onto the round end',[0,350],[-0.6,-0.8],[-336,-98],1]
+];
+function mini(v,n,out,round){
+const c={x:110,y:86},k=62/350,f=x=>x.toFixed(1),t={x:-n[1],y:n[0]},S={x:c.x-n[0]*5,y:c.y-n[1]*5};
+const head=(a,b,col)=>{const an=Math.atan2(b.y-a.y,b.x-a.x),h=10;return `<polygon points="${f(b.x)},${f(b.y)} ${f(b.x-h*Math.cos(an-.45))},${f(b.y-h*Math.sin(an-.45))} ${f(b.x-h*Math.cos(an+.45))},${f(b.y-h*Math.sin(an+.45))}" fill="${col}"/>`};
+const ar=(a,b,col,dash)=>`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke="${col}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 5"':''}/>`+head(a,b,col);
+const surf=round?`<circle cx="${f(S.x-n[0]*30)}" cy="${f(S.y-n[1]*30)}" r="30" fill="#2a1648" stroke="#9d74ff" stroke-width="3"/>`:`<line x1="${f(S.x-t.x*95)}" y1="${f(S.y-t.y*95)}" x2="${f(S.x+t.x*95)}" y2="${f(S.y+t.y*95)}" stroke="#9d74ff" stroke-width="6" stroke-linecap="round"/>`;
+const A={x:c.x-v[0]*k,y:c.y-v[1]*k},O={x:c.x+out[0]*k,y:c.y+out[1]*k},Nn={x:c.x+n[0]*32,y:c.y+n[1]*32};
+return `<svg viewBox="0 0 220 172" aria-hidden="true">${surf}${ar(A,c,'#bcaedb',1)}${ar(c,Nn,'#33e4ff')}${ar(c,O,'#f4eeff')}<circle cx="${c.x}" cy="${c.y}" r="6" fill="#eafcff"/></svg>`;
+}
+const fmtV=a=>`(${a.map(x=>(x<0?'−':'')+Math.abs(x)).join(', ')})`;
+$('cards').innerHTML=T.map(([l,v,n,o,r])=>`<div class="card">${mini(v,n,o,r)}<h3>${l}</h3><p>in ${fmtV(v)} · n ${fmtV(n)}<br>out <b>${fmtV(o)}</b> · speed 350 → 350</p></div>`).join('');
+
+let last=performance.now();
+function frame(now){
+const dt=Math.min(.05,(now-last)/1000);last=now;
+if(st.play){st.t+=dt;while(st.t>=DUR[st.s]){st.t-=DUR[st.s];st.s=(st.s+1)%7;st.focus=null}st.dirty=true}
+if(st.dirty){const g=geo();draw(g);renderCode(g);updWhy();st.dirty=false}
+if(st.s!==lastS){lastS=st.s;document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===st.s)))}
+requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{st.dirty=true});ro.observe(cv);
+document.fonts?.ready?.then(()=>{st.dirty=true});
+document.fonts?.addEventListener?.('loadingdone',()=>{sig='';st.dirty=true});
+
+function start(d){
+if(d&&typeof d.th==='number'){th=d.th;tilt=d.tilt;preset=d.preset||'custom';sync()}else applyPreset('wall');
+setPlay(st.play);requestAnimationFrame(frame);
+}
+if(location.protocol.startsWith('http'))$('next').href='Paddle-Steering-Explained.html';
+start({});
+}
+</script>
+</body>
+</html>

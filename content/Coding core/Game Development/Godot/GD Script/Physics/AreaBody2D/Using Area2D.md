@@ -1,0 +1,1 @@
+[Using Area2D — Godot Engine (stable) documentation in English](https://docs.godotengine.org/en/stable/tutorials/physics/using_area_2d.html)

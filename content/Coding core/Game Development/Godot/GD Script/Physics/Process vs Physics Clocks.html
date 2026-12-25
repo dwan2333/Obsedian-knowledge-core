@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process vs Physics Clocks</title>
+<meta name="description" content="An interactive explainer of Godot's _process and _physics_process functions. Pick a frame rate or add a lag spike and watch the two clocks tick on one timeline, then run the same player jump on each clock and see why a slower screen jumps higher. Dark, editor-style page with blue and orange tick marks and a jump-height chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE everyday learning: calm, exact, few words
+   IDEA the Godot editor's profiler strip: two clocks ticking on one time axis
+   PICTURE a live tick timeline (blue drawn frames, orange physics steps), then a jump-height chart
+   COLOUR editor charcoal ground, process blue, physics orange, red only for bugs
+   TYPE Inter 800 titles + Inter text, JetBrains Mono for function names
+   LAYOUT title band; full-width timeline with its controls; jump chart beside its readout; two rule columns; phone stacks */
+:root{color-scheme:dark;--bg:#1b1f27;--panel:#242a35;--line:#3a4252;--ink:#e8ebf1;--mute:#a3acbb;--pro:#4ea3f1;--phy:#ffa04a;--bad:#ff6170;--good:#5fd38d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:#20252f}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+code,.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+.pro{color:var(--pro)}
+.phy{color:var(--phy)}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.key{background:var(--panel);border-radius:10px;padding:16px 18px}
+.key h3{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:16px}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.key p{margin:0;color:var(--mute)}
+.key b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px}
+.bar span{color:var(--mute);font-size:14px;margin-right:2px}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:2px solid var(--pro);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#spike[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#1b1f27}
+.fig{position:relative;min-height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#tlbox{height:240px}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.stat{background:var(--panel);border-radius:10px;padding:12px 16px}
+.stat .big{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.stat small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.note{color:var(--mute);font-size:15px;margin-top:12px}
+.note.warn{color:var(--ink);background:color-mix(in srgb,var(--bad) 18%,var(--panel));border-radius:10px;padding:12px 16px}
+.jump{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+#jbox{height:330px;background:var(--panel);border-radius:10px}
+.read{display:grid;gap:12px}
+.read .stat .big{font-size:clamp(28px,3.4vw,38px)}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+pre{overflow-x:auto;background:#151920;border-radius:10px;padding:12px 14px;margin:6px 0 0;font:14px/1.5 "JetBrains Mono",monospace}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:6px 0}
+.rule{font-size:19px;font-weight:600;margin:22px 0 0;max-width:70ch}
+footer{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:7px}
+.legend i.dash{border-top:2px dashed var(--ink)}
+h3.sub{font-size:20px;margin:34px 0 8px}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats.four .big{font-size:clamp(22px,2.4vw,28px)}
+@media(max-width:760px){.jump{grid-template-columns:minmax(0,1fr)}.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.keys,.stats,.stats.four,.rules{grid-template-columns:minmax(0,1fr)}#jbox{height:280px}}
+</style></head><body>
+
+<header class="band"><div class="wrap">
+<h1><span class="m pro">_process</span> vs <span class="m phy">_physics_process</span></h1>
+<p class="lede">Godot runs two clocks. One follows your screen, so it ticks at a different speed on every PC. The other ticks a fixed number of times a second that you pick in Project Settings (60 unless you change it), the same on every PC, so the game's rules come out the same for everyone.</p>
+<div class="keys">
+<div class="key"><h3><span class="sw" style="background:var(--pro)"></span>_process(delta)</h3><p>Runs once for every picture drawn. <b>280 times a second</b> on a 280 Hz screen, 60 on a 60 Hz screen, fewer on a slow laptop. <b>delta changes</b> from frame to frame.</p></div>
+<div class="key"><h3><span class="sw" style="background:var(--phy)"></span>_physics_process(delta)</h3><p>Runs on a fixed beat set in Project Settings, Physics Ticks per Second: <b>60 a second by default</b>, the same on every PC whatever its screen. <b>delta is always 1 ÷ that number</b>: 0.0167 s at 60, 0.0036 s at 280.</p></div>
+</div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+<h2>Watch both clocks tick for one fifth of a second</h2>
+<p>Each blue line is one call to <code class="pro">_process</code>. Each orange line is one call to <code class="phy">_physics_process</code>. Change the frame rate: blue changes, orange keeps the same beat. This demo uses the default 60 ticks a second.</p>
+<div class="bar" role="group" aria-label="Frame rate">
+<span>Frame rate</span>
+<button id="f30" data-f="30">30 fps</button><button id="f60" data-f="60">60 fps</button><button id="f144" data-f="144">144 fps</button><button id="f280" data-f="280">280 fps (yours)</button>
+<button id="spike" aria-pressed="false">Add a lag spike</button>
+</div>
+<div class="fig" id="tlbox"><svg id="tl" role="img" aria-label="Timeline of _process and _physics_process calls"></svg></div>
+<div class="stats">
+<div class="stat"><div class="big pro" id="sp">56 calls</div><small id="spd">delta about 0.0036 s each</small></div>
+<div class="stat"><div class="big phy" id="sf">12 calls</div><small id="sfd">delta exactly 0.0167 s each</small></div>
+</div>
+<p class="note" id="tlnote"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Why it matters: your jump is higher on slower screens</h2>
+<p id="jlede">Your player script, run on each clock. Only the clock is different.</p>
+<div class="bar" role="group" aria-label="Physics ticks per second">
+<span>Physics Ticks per Second</span>
+<button data-t="60">60 (default)</button><button data-t="280">280 (yours)</button>
+</div>
+<div class="jump">
+<div>
+<div class="fig" id="jbox"><svg id="jc" role="img" aria-label="Jump height over time on each clock"></svg></div>
+<div class="legend"><span><i style="border-color:var(--pro)"></i><span id="lgp">_process at 280 fps</span></span><span><i style="border-color:var(--phy)"></i><span id="lgf">_physics_process at 60 ticks</span></span><span><i class="dash"></i>smooth jump, no steps: 45.9 px</span></div>
+<div class="bar"><button id="go">Play the jump</button><span>Blue uses the frame rate picked above</span></div>
+</div>
+<div class="read">
+<div class="stat"><div class="big pro" id="hp">46.5 px</div><small id="hpt">_process at 280 fps</small></div>
+<div class="stat"><div class="big phy" id="hf">48.5 px</div><small id="hft">_physics_process at 60 ticks</small></div>
+<div>
+<h3>Your jump code (playert.gd)</h3>
+<pre>if not is_on_floor():
+    velocity += get_gravity() * delta  # 980 px/s² down
+if Input.is_action_just_pressed("jump") and is_on_floor():
+    velocity.y = JUMP_VELOCITY         # -300 px/s
+move_and_slide()                       # moves velocity × delta</pre>
+<p class="note">The blue player is the same script with <code>_physics_process</code> renamed to <code>_process</code>.</p>
+</div>
+</div>
+</div>
+
+<h3 class="sub">Where the extra height comes from</h3>
+<p>Real gravity slows the jump the whole time. Your code changes the speed once per call, then moves at that speed for the whole step. On the jump call you are still on the floor, so <code>if not is_on_floor()</code> skips gravity and the first step moves at the full 300 px/s. That leaves the speed one gravity step behind for the rest of the jump: every step moves at the speed from its start, the fastest moment in it, so every step ends a little too high.</p>
+<p>A bigger <code>delta</code> means fewer steps, but each one overshoots by <code>delta²</code>, so the total still grows with <code>delta</code>. That is why fewer frames a second means a higher jump.</p>
+<div class="stats four">
+<div class="stat"><div class="big" id="xd">0.0036 s</div><small>delta at <span id="xf">280</span> fps (1 ÷ frame rate)</small></div>
+<div class="stat"><div class="big" id="xs">about 86</div><small>steps on the way up: 300 ÷ (980 × delta)</small></div>
+<div class="stat"><div class="big" id="xp">0.006 px</div><small>each step ends too high by ½ × 980 × delta²</small></div>
+<div class="stat"><div class="big" id="xt">+0.5 px</div><small>extra height: steps × overshoot = about 150 × delta, on top of 45.9 px</small></div>
+</div>
+<p class="note">The order of the lines decides the direction. Code that also applied gravity on the jump call would move at the speed from the end of each step, the slowest moment, and fall short by about the same 150 × delta: lower jumps on slower screens. An earlier version of this page used that order. Your script is the first kind, so slower screens jump higher. Either way the height depends on <code>delta</code>, and that is the bug. In <code class="phy">_physics_process</code>, <code>delta</code> is the same on every PC, so everyone gets the same height.</p>
+<p class="note">The heights in the boxes were measured in Godot 4.7.2 by running your playert.gd. With <code>_process</code> at 30, 60, 144 and 280 fps they were 51.1, 48.5, 47.0 and 46.5 px. With <code>_physics_process</code> they were 48.5 px at 60 ticks on 30, 60 and 144 fps screens, and 46.5 px at 280 ticks on 60, 144 and 280 fps screens. The curves are the same steps worked out on this page and agree with Godot within 0.1 px. Tiles in your level are 16 px, so 3 tiles is 48 px.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Which one to use</h2>
+<div class="rules">
+<div>
+<h3 class="phy">Put it in _physics_process</h3>
+<ul>
+<li><code>CharacterBody2D</code> with <code>move_and_slide()</code> (it applies delta for you)</li>
+<li><code>RigidBody2D</code> forces and impulses</li>
+<li>Gravity, jumping, speeding up, slowing down</li>
+<li>Collision checks and raycasts</li>
+</ul>
+</div>
+<div>
+<h3 class="pro">Put it in _process</h3>
+<ul>
+<li>Visual effects and animations you drive by hand</li>
+<li>UI: labels, health bars, menus</li>
+<li>Things moving at a steady speed that hit nothing, like your spinning Godot icon</li>
+<li>Anything that only changes how the game looks</li>
+</ul>
+</div>
+</div>
+<p class="rule">If it can hit something, fall, or speed up, use <span class="m phy">_physics_process</span>. Everything else goes in <span class="m pro">_process</span>.</p>
+<p class="note">On a 280 Hz screen, something moved only in <code>_physics_process</code> changes position 60 times a second and can look a little choppy. Project Settings, Physics, Common, Physics Interpolation smooths it.</p>
+<p class="note">You can also raise Physics Ticks per Second, for example to 280. It is then 280 for every player, not each player's own monitor rate. Godot runs at most 8 physics steps per frame, so a PC drawing fewer than 35 frames a second (280 ÷ 8) falls behind and the game runs in slow motion. At the default 60 that only happens below 7.5 frames a second.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">Tick counts and jump heights were checked by running both functions in Godot 4.7 at fixed frame rates. Godot runs any physics steps that are due at the start of a frame, before that frame's <code>_process</code>.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WIN=0.2, G=980, V0=300, WALL=48, SMOOTH=V0*V0/(2*G);
+// Heights measured in Godot 4.7.2 running his playert.gd (the boxes show these; the curves are computed below)
+const MEAS_P={30:51.1,60:48.5,144:47.0,280:46.5}, MEAS_F={60:48.5,280:46.5};
+let fps=280, ticks=60, spike=false, prog=1, anim=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const sim=()=>{
+  const fd=1/fps, frames=[]; let t=fd, prev=0, acc=0, done=false;
+  while(true){
+    const d=t-prev; acc+=d;
+    let n=Math.floor(acc*60+1e-6); if(n>8)n=8; acc=Math.max(0,acc-n/60);
+    frames.push({t,d,n}); prev=t;
+    if(t>=WIN-1e-9)break;
+    let step=fd; if(spike&&!done&&t>=0.05){step=0.1;done=true}
+    t+=step;
+  }
+  return frames;
+};
+
+const tl=$('tl');
+const drawTL=()=>{
+  const W=tl.clientWidth, H=tl.clientHeight; if(!W)return;
+  const fr=sim(), L=10, R=14, x=t=>L+(W-L-R)*t/WIN;
+  const r1=28, r2=130, rh=42, thin=fps>=144?1.6:2.6;
+  let s=`<text class="lab" x="${L}" y="${r1-9}" style="fill:var(--pro)">_process</text>`;
+  s+=`<text class="lab" x="${L}" y="${r2-9}" style="fill:var(--phy)">_physics_process</text>`;
+  s+=`<rect x="${L}" y="${r1}" width="${W-L-R}" height="${rh}" rx="6" fill="var(--panel)"/><rect x="${L}" y="${r2}" width="${W-L-R}" height="${rh}" rx="6" fill="var(--panel)"/>`;
+  let big=null;
+  fr.forEach(f=>{
+    const X=x(f.t).toFixed(1);
+    s+=`<line x1="${X}" y1="${r1+7}" x2="${X}" y2="${r1+rh-7}" stroke="var(--pro)" stroke-width="${thin}"/>`;
+    if(f.n>0){
+      s+=`<line x1="${X}" y1="${r2+7}" x2="${X}" y2="${r2+rh-7}" stroke="var(--phy)" stroke-width="3"/>`;
+      if(f.n>1)s+=`<text x="${(+X+5).toFixed(1)}" y="${r2+rh/2+5}" style="fill:var(--phy);font-weight:700">×${f.n}</text>`;
+    }
+    if(f.d>0.05)big=f;
+  });
+  if(big){
+    const a=x(big.t-big.d), b=x(big.t), m=(a+b)/2, y=r1+rh+20;
+    s+=`<path d="M${a} ${y-8}v6H${b}v-6" fill="none" stroke="var(--bad)" stroke-width="2"/>`;
+    s+=`<text x="${m}" y="${y+16}" text-anchor="middle" style="fill:var(--bad);font-weight:700">${W<520?'one 100 ms frame':'one slow frame: 100 ms, nothing drawn'}</text>`;
+  }
+  const ay=r2+rh+22;
+  [0,50,100,150,200].forEach((ms,i)=>{
+    if(W<520&&(i%2))return;
+    const X=x(ms/1000); const anc=i===0?'start':(i===4?'end':'middle');
+    s+=`<line x1="${X}" y1="${r2+rh+4}" x2="${X}" y2="${r2+rh+9}" stroke="var(--line)"/><text x="${X}" y="${ay+4}" text-anchor="${anc}">${ms} ms</text>`;
+  });
+  tl.innerHTML=s;
+  const pc=fr.length, fc=fr.reduce((a,f)=>a+f.n,0), maxd=Math.max(...fr.map(f=>f.d));
+  $('sp').textContent=pc+' calls'; $('sf').textContent=fc+' calls';
+  $('spd').textContent=spike?`delta usually ${(1/fps).toFixed(4)} s, but ${maxd.toFixed(3)} s after the spike`:`delta about ${(1/fps).toFixed(4)} s each (${fps} a second)`;
+  $('sfd').textContent='delta exactly 0.0167 s each (the default 60 a second)';
+  const note=$('tlnote');
+  if(spike){
+    note.className='note warn';
+    note.textContent=`After the slow frame, _process is called once with delta = ${maxd.toFixed(3)} s, so a ball at 1500 px/s jumps 150 px in one go and can skip right through a 30 px wall. _physics_process instead runs the missed time as ${big?big.n:6} normal steps in a row (×${big?big.n:6}), each 1/60 s, so the ball moves 25 px at a time and hits the wall. This happens on fast PCs too: loading, alt-tab or a notification can freeze one frame.`;
+  }else{
+    note.className='note';
+    note.textContent=fps>60?`At ${fps} fps most frames have no physics step: one comes every ${(fps/60).toFixed(1)} frames on average.`:fps<60?`At ${fps} fps Godot runs ${60/fps} physics steps in every frame (marked ×${60/fps}) to keep 60 a second.`:'At 60 fps the two clocks line up: one physics step per frame.';
+  }
+};
+
+// His playert.gd, one call per step: the jump call is still on the floor, so gravity is skipped on it;
+// every later call lowers the speed first, then move_and_slide moves speed × delta.
+const jump=dt=>{
+  let v=V0, h=0, t=0, peak=0, first=true; const pts=[[0,0]];
+  while(t<2){
+    if(!first)v-=G*dt; first=false;
+    h+=v*dt; t+=dt;
+    if(h<=0){pts.push([t,0]);break}
+    pts.push([t,h]); peak=Math.max(peak,h);
+  }
+  return {pts,peak};
+};
+const smooth=()=>{const end=2*V0/G, pts=[];for(let i=0;i<=80;i++){const t=end*i/80;pts.push([t,V0*t-G*t*t/2])}return pts};
+
+const jc=$('jc');
+const drawJ=()=>{
+  const W=jc.clientWidth, H=jc.clientHeight; if(!W)return;
+  const P=jump(1/fps), F=jump(1/ticks), TMAX=0.68, HMAX=58;
+  const L=W<520?30:40, R=14, T=14, B=34;
+  const x=t=>L+(W-L-R)*t/TMAX, y=h=>H-B-(H-T-B)*h/HMAX;
+  const tcut=prog*TMAX;
+  let s='';
+  [0,16,32].forEach(h=>{s+=`<line x1="${L}" y1="${y(h)}" x2="${W-R}" y2="${y(h)}" stroke="var(--line)" stroke-width="${h?1:2}"/><text x="${L-6}" y="${y(h)+4}" text-anchor="end">${h}</text>`});
+  s+=`<text x="${L-6}" y="${y(WALL)+4}" text-anchor="end">${WALL}</text>`;
+  [0,0.3,0.6].forEach(t=>{if(W<520&&t===0.3)return;s+=`<text x="${x(t)}" y="${H-12}" text-anchor="${t?'middle':'start'}">${t} s</text>`});
+  s+=`<line x1="${L}" y1="${y(WALL)}" x2="${W-R}" y2="${y(WALL)}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<text x="${W-R}" y="${y(WALL)-8}" text-anchor="end" style="fill:var(--bad);font-weight:700">3 tiles: 48 px</text>`;
+  const line=(pts,col,w,dots,dash)=>{const p=pts.filter(q=>q[0]<=tcut+1e-9);if(p.length<2)return'';return `<polyline fill="none" stroke="${col}" stroke-width="${w}"${dash?' stroke-dasharray="5 5" opacity=".75"':''} points="${p.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')}"/>`+(dots?p.map(q=>`<circle cx="${x(q[0]).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="${dots}" fill="${col}"/>`).join(''):'')};
+  s+=line(smooth(),'var(--ink)',1.6,0,true);
+  s+=line(F.pts,'var(--phy)',2,ticks<=60?2.6:0)+line(P.pts,'var(--pro)',2.5,fps<=60?3:0);
+  jc.innerHTML=s;
+  const hp=MEAS_P[fps], hf=MEAS_F[ticks], tag=h=>h>WALL?'<b>above 3 tiles</b>':'<b>under 3 tiles</b>';
+  $('hp').textContent=hp.toFixed(1)+' px';
+  $('hf').textContent=hf.toFixed(1)+' px';
+  $('hpt').innerHTML=`<code>_process</code> at ${fps} fps: ${tag(hp)}`;
+  $('hft').innerHTML=`<code>_physics_process</code> at ${ticks} ticks, the same on every screen: ${tag(hf)}`;
+  $('lgp').textContent=`_process at ${fps} fps`;
+  $('lgf').textContent=`_physics_process at ${ticks} ticks`;
+  $('jlede').textContent=fps===280
+    ?`On your 280 Hz screen the _process jump peaks at 46.5 px, just under 3 tiles. Pick 30 fps above: the same script reaches 51.1 px, over 3 tiles. The _physics_process jump does not change with the screen: ${hf.toFixed(1)} px at ${ticks} ticks on every PC.`
+    :`At ${fps} fps the _process jump peaks at ${hp.toFixed(1)} px, ${(hp-46.5).toFixed(1)} px higher than on your 280 Hz screen (46.5 px). The _physics_process jump stays ${hf.toFixed(1)} px on every screen.`;
+  const d=1/fps, per=G*d*d/2;
+  $('xd').textContent=d.toFixed(4)+' s';
+  $('xf').textContent=fps;
+  $('xs').textContent='about '+Math.round(V0/(G*d));
+  $('xp').textContent=(per<0.1?per.toFixed(3):per.toFixed(2))+' px';
+  $('xt').textContent='+'+(150*d).toFixed(1)+' px';
+};
+
+const draw=()=>{drawTL();drawJ()};
+const setF=f=>{fps=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===f)));prog=1;draw()};
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>setF(+b.dataset.f)));
+const setT=t=>{ticks=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===t)));prog=1;drawJ()};
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>setT(+b.dataset.t)));
+$('spike').addEventListener('click',e=>{spike=!spike;e.currentTarget.setAttribute('aria-pressed',String(spike));e.currentTarget.textContent=spike?'Remove the lag spike':'Add a lag spike';drawTL()});
+$('go').addEventListener('click',()=>{
+  if(reduce){prog=1;drawJ();return}
+  cancelAnimationFrame(anim); const t0=performance.now();
+  const tick=now=>{prog=Math.min(1,(now-t0)/850);drawJ();if(prog<1)anim=requestAnimationFrame(tick)};
+  anim=requestAnimationFrame(tick);
+});
+const ro=new ResizeObserver(draw); ro.observe(tl); ro.observe(jc);
+setT(60);
+setF(280);
+}
+</script>
+</body></html>
